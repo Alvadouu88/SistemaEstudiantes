@@ -9,4 +9,7 @@ import java.util.List;
 @Repository
 public interface AsistenciaRepository extends JpaRepository<Asistencia, Long> {
     List<Asistencia> findBySesion_IdOrderByDetalleMatricula_Matricula_EstudiantePlan_Estudiante_ApellidosAsc(Long idSesion);
+
+    // Historial: asistencia del estudiante en un curso
+    List<Asistencia> findByDetalleMatricula_IdOrderBySesion_FechaAsc(Long idDetalle);
 }

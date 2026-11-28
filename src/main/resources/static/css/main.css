@@ -251,7 +251,7 @@ body {
 
 .etiqueta-estado--activo {
     background-color: #DCFCE7;
-    color: var(--verde);
+    color: #15803D;
     border: 1px solid #86EFAC;
 }
 
@@ -263,7 +263,7 @@ body {
 
 .etiqueta-tipo {
     background-color: #FEF3C7;
-    color: var(--amarillo);
+    color: #92400E;
     border: 1px solid #FDE68A;
 }
 
@@ -371,6 +371,83 @@ body {
 }
 
 /* ========================================================
+   FILTROS (selección de plan, curso y periodo)
+   ======================================================== */
+.filtros {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.filtros .form-select,
+.filtros .form-control {
+    min-width: 240px;
+}
+
+.tarjeta-filtros {
+    display: grid;
+    grid-template-columns: 1fr 3fr 1fr;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    background-color: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    box-shadow: var(--sombra-suave);
+}
+
+.form-clonar {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+/* Prerrequisitos como etiquetas con botón para quitar */
+.etiqueta-requisito {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0 0.25rem 0.25rem 0;
+    padding: 0.15rem 0.25rem 0.15rem 0.6rem;
+    border: 1px solid #BFDBFE;
+    border-radius: 9999px;
+    background-color: #EFF6FF;
+    color: var(--azul-principal);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.etiqueta-requisito__quitar {
+    border: 0;
+    background: transparent;
+    color: var(--texto-suave);
+    font-size: 1rem;
+    line-height: 1;
+    padding: 0 0.3rem;
+}
+
+.etiqueta-requisito__quitar:hover {
+    color: var(--rojo);
+}
+
+.nota-admin {
+    width: 80px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .tarjeta-filtros {
+        grid-template-columns: 1fr;
+    }
+
+    .filtros {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+/* ========================================================
    MENÚ DE INICIO (Administrador)
    ======================================================== */
 .menu-inicio {
@@ -380,7 +457,9 @@ body {
 }
 
 .tarjeta-modulo {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
     padding: 1.5rem;
     background-color: var(--blanco);
     border: 1px solid var(--borde);
@@ -403,11 +482,620 @@ body {
     font-size: 1.15rem;
     font-weight: 600;
     color: var(--azul-hover);
-    margin: 0 0 0.5rem 0;
+    margin: 0.25rem 0 0;
+}
+
+.tarjeta-modulo__icono {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background-color: #EFF6FF;
+    color: var(--azul-claro);
+    font-size: 1.25rem;
+}
+
+.tarjeta-modulo__cifra {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    color: var(--azul-principal);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.tarjeta-modulo:focus-visible {
+    outline: 3px solid var(--azul-claro);
+    outline-offset: 2px;
 }
 
 .tarjeta-modulo p {
     margin: 0;
     color: var(--texto-suave);
     font-size: 0.9rem;
+}
+/* Filtros de dos columnas (plan y periodo) y miga de pan */
+.tarjeta-filtros--dos {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.miga-curso {
+    margin-bottom: 0.35rem !important;
+    font-size: 0.85rem;
+}
+
+.miga-curso a {
+    color: var(--azul-claro);
+    text-decoration: none;
+}
+
+/* Periodos académicos */
+.etiqueta-estado--planificado {
+    background-color: #DBEAFE;
+    color: #1D4ED8;
+    border: 1px solid #BFDBFE;
+}
+
+.btn-avanzar {
+    margin-right: 6px;
+    border: 1px solid #BBF7D0;
+    background-color: #F0FDF4;
+    color: #15803D;
+    font-weight: 600;
+}
+
+.btn-avanzar:hover {
+    border-color: #86EFAC;
+    background-color: #DCFCE7;
+    color: #15803D;
+}
+
+/* Los códigos no se parten en dos líneas */
+.codigo-curso,
+.codigo-docente,
+.codigo-estudiante {
+    white-space: nowrap;
+}
+
+/* Aviso de pantalla de solo lectura */
+.aviso-solo-lectura {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid #BFDBFE;
+    border-radius: 8px;
+    background-color: #EFF6FF;
+    color: #1E3A8A;
+    font-size: 0.9rem;
+}
+
+.aviso-solo-lectura i {
+    font-size: 1.1rem;
+}
+
+/* ========================================================
+   TARJETAS SELECCIONABLES (secciones por curso, mallas)
+   ======================================================== */
+.barra-herramientas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.barra-herramientas .campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.barra-herramientas .campo--crecer {
+    flex: 1 1 260px;
+}
+
+.barra-herramientas .form-select,
+.barra-herramientas .form-control {
+    min-height: 44px;
+}
+
+.grid-tarjetas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+}
+
+.tarjeta-seleccion {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding: 1.25rem;
+    background-color: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    box-shadow: var(--sombra-suave);
+    color: var(--texto);
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.tarjeta-seleccion:hover {
+    border-color: var(--azul-claro);
+    box-shadow: var(--sombra-hover);
+    color: var(--texto);
+    transform: translateY(-2px);
+}
+
+.tarjeta-seleccion:focus-visible {
+    outline: 3px solid var(--azul-claro);
+    outline-offset: 2px;
+}
+
+.tarjeta-seleccion__cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.tarjeta-seleccion__titulo {
+    margin: 0.35rem 0 0;
+    color: var(--azul-hover);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.tarjeta-seleccion__subtitulo {
+    margin: 0;
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+}
+
+.tarjeta-seleccion__metricas {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--borde);
+}
+
+.metrica {
+    display: flex;
+    flex-direction: column;
+}
+
+.metrica__valor {
+    color: var(--texto);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.metrica__etiqueta {
+    color: var(--texto-suave);
+    font-size: 0.75rem;
+}
+
+.barra-ocupacion {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: #E2E8F0;
+}
+
+.barra-ocupacion span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background-color: var(--azul-claro);
+}
+
+.barra-ocupacion--alta span {
+    background-color: var(--amarillo);
+}
+
+.barra-ocupacion--llena span {
+    background-color: var(--rojo);
+}
+
+.sin-resultados {
+    grid-column: 1 / -1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tarjeta-seleccion,
+    .tarjeta-modulo {
+        transition: none;
+    }
+
+    .tarjeta-seleccion:hover,
+    .tarjeta-modulo:hover {
+        transform: none;
+    }
+}
+
+/* ========================================================
+   SOLICITUDES DE REPROGRAMACIÓN (administrador)
+   ======================================================== */
+.filtro-estados {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.filtro-estados a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 40px;
+    padding: 0.45rem 1rem;
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    background-color: var(--blanco);
+    color: var(--texto);
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.filtro-estados a:hover {
+    border-color: var(--azul-claro);
+    color: var(--azul-claro);
+}
+
+.filtro-estados a.activo {
+    border-color: var(--azul-principal);
+    background-color: var(--azul-principal);
+    color: var(--blanco);
+}
+
+.filtro-estados a:focus-visible {
+    outline: 3px solid var(--azul-claro);
+    outline-offset: 2px;
+}
+
+.filtro-estados__contador {
+    min-width: 22px;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background-color: var(--amarillo);
+    color: var(--texto);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.lista-solicitudes {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.tarjeta-solicitud {
+    padding: 1.25rem 1.5rem;
+    background-color: var(--blanco);
+    border: 1px solid var(--borde);
+    border-left: 5px solid var(--amarillo);
+    border-radius: 10px;
+    box-shadow: var(--sombra-suave);
+}
+
+.tarjeta-solicitud--aprobada { border-left-color: var(--verde); }
+.tarjeta-solicitud--rechazada { border-left-color: var(--rojo); }
+
+.tarjeta-solicitud__cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.tarjeta-solicitud__titulo {
+    margin: 0.5rem 0 0.25rem;
+    color: var(--azul-hover);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.tarjeta-solicitud__docente {
+    margin: 0;
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+}
+
+.tarjeta-solicitud__cuerpo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--borde);
+}
+
+.tarjeta-solicitud__motivo {
+    grid-column: 1 / -1;
+}
+
+.tarjeta-solicitud__resolucion {
+    margin: 1rem 0 0;
+    padding: 0.6rem 0.8rem;
+    border-radius: 6px;
+    background-color: var(--fondo);
+    color: var(--texto-suave);
+    font-size: 0.88rem;
+}
+
+.tarjeta-solicitud__acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.tarjeta-seleccion .etiqueta-tipo,
+.tarjeta-seleccion .etiqueta-estado,
+.barra-herramientas p {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* ========================================================
+   CABECERA DE TABLA CON BUSCADOR
+   ======================================================== */
+.tarjeta-tabla__cabecera {
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.tarjeta-tabla__nota {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.35rem !important;
+    font-size: 0.8rem !important;
+}
+
+.buscador-tabla {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 0 1 360px;
+}
+
+.buscador-tabla__campo {
+    position: relative;
+    flex-grow: 1;
+}
+
+.buscador-tabla__campo i {
+    position: absolute;
+    top: 50%;
+    left: 0.75rem;
+    color: var(--texto-suave);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.buscador-tabla__campo .form-control {
+    min-height: 40px;
+    padding-left: 2.25rem;
+}
+
+/* ========================================================
+   ACCIONES DE FILA (Editar + menú ⋯)
+   ======================================================== */
+.celda-acciones {
+    white-space: nowrap;
+}
+
+.btn-mas {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--texto-suave);
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.btn-mas:hover,
+.btn-mas[aria-expanded="true"] {
+    border-color: var(--borde);
+    background-color: #F1F5F9;
+    color: var(--texto);
+}
+
+.menu-acciones {
+    min-width: 190px;
+    padding: 0.35rem;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    box-shadow: var(--sombra-hover);
+    font-size: 0.9rem;
+}
+
+.menu-acciones .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    color: var(--texto);
+}
+
+.menu-acciones .dropdown-item:hover,
+.menu-acciones .dropdown-item:focus {
+    background-color: #F1F5F9;
+    color: var(--texto);
+}
+
+.menu-acciones .dropdown-item.btn-desactivar {
+    border: 0;
+    color: var(--rojo);
+}
+
+.menu-acciones .dropdown-item.btn-desactivar:hover,
+.menu-acciones .dropdown-item.btn-desactivar:focus {
+    background-color: #FEF2F2;
+    color: var(--rojo);
+}
+
+/* Foco visible en los botones de la tabla */
+.btn-editar:focus-visible,
+.btn-mas:focus-visible,
+.btn-cancelar:focus-visible {
+    outline: 3px solid var(--azul-claro);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+/* Variantes de estado del estudiante */
+.etiqueta-estado--egresado {
+    background-color: #DBEAFE;
+    color: #1D4ED8;
+    border: 1px solid #BFDBFE;
+}
+
+/* ========================================================
+   RESPONSIVO: encabezado y tablas como tarjetas en móvil
+   ======================================================== */
+@media (max-width: 640px) {
+    .contenedor-principal {
+        margin: 1.5rem auto;
+        padding: 0 1rem;
+    }
+
+    .encabezado-pagina {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .tarjeta-tabla__cabecera {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 1.25rem 1rem;
+    }
+
+    .buscador-tabla {
+        flex-basis: auto;
+    }
+
+    .table.tabla-responsiva thead {
+        display: none;
+    }
+
+    .table.tabla-responsiva,
+    .table.tabla-responsiva tbody,
+    .table.tabla-responsiva tr,
+    .table.tabla-responsiva td {
+        display: block;
+        width: 100%;
+    }
+
+    .table.tabla-responsiva tr {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--borde);
+    }
+
+    .table.tabla-responsiva td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.35rem 0;
+        border: 0;
+        text-align: right;
+        box-shadow: none;
+    }
+
+    .table.tabla-responsiva td::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        color: var(--texto-suave);
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-align: left;
+        text-transform: uppercase;
+    }
+
+    .table.tabla-responsiva td.celda-acciones {
+        justify-content: flex-end;
+        gap: 0.25rem;
+        padding-top: 0.6rem;
+    }
+
+    .table.tabla-responsiva td.celda-acciones::before {
+        content: none;
+    }
+
+    .table.tabla-responsiva tbody tr:hover td {
+        background-color: transparent;
+    }
+}
+
+/* ========================================================
+   PÁGINA DE ERROR (templates/error.html)
+   ======================================================== */
+.pagina-error {
+    display: grid;
+    min-height: 100vh;
+    place-items: center;
+    padding: 1.5rem;
+}
+
+.tarjeta-error {
+    width: 100%;
+    max-width: 460px;
+    padding: 2.5rem 2rem;
+    background-color: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    box-shadow: var(--sombra-hover);
+    text-align: center;
+}
+
+.tarjeta-error__logo {
+    width: 120px;
+    margin-bottom: 1.5rem;
+}
+
+.tarjeta-error__icono {
+    display: block;
+    margin-bottom: 0.75rem;
+    color: var(--azul-claro);
+    font-size: 2.5rem;
+}
+
+.tarjeta-error h1 {
+    margin: 0 0 0.5rem;
+    color: var(--azul-hover);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.tarjeta-error p {
+    margin: 0;
+    color: var(--texto-suave);
+}
+
+.tarjeta-error__codigo {
+    margin-top: 0.75rem !important;
+    font-size: 0.8rem;
+}
+
+.tarjeta-error__acciones {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
 }

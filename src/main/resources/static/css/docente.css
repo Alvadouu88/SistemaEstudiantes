@@ -1,0 +1,239 @@
+/* ========================================================
+   PANTALLAS DEL DOCENTE
+   Se carga después de main.css y sidebar.css (mismo diseño que el administrador).
+   ======================================================== */
+
+/* Tarjeta destacada (clase en curso / próxima clase) */
+.tarjeta-clase {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    background-color: var(--blanco);
+    border: 1px solid var(--borde);
+    border-left: 5px solid var(--azul-claro);
+    border-radius: 10px;
+    box-shadow: var(--sombra-suave);
+}
+
+.tarjeta-clase--activa {
+    border-left-color: var(--verde);
+}
+
+.tarjeta-clase__icono {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background-color: #EFF6FF;
+    color: var(--azul-claro);
+    font-size: 1.4rem;
+}
+
+.tarjeta-clase--activa .tarjeta-clase__icono {
+    background-color: #DCFCE7;
+    color: var(--verde);
+}
+
+.tarjeta-clase__titulo {
+    margin: 0 0 0.25rem;
+    color: var(--texto);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.tarjeta-clase__texto {
+    margin: 0;
+    color: var(--texto-suave);
+}
+
+.tarjeta-clase__proxima {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    background-color: #EFF6FF;
+    color: var(--azul-principal);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* Datos de la sección (resumen) */
+.datos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    padding: 1.5rem;
+}
+
+.dato__etiqueta {
+    display: block;
+    margin-bottom: 0.2rem;
+    color: var(--texto-suave);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.dato__valor {
+    color: var(--texto);
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+/* Calificaciones */
+.cabecera-evaluacion {
+    text-align: center;
+    white-space: nowrap;
+}
+
+.cabecera-evaluacion__codigo {
+    color: var(--azul-principal);
+    font-weight: 700;
+}
+
+.cabecera-evaluacion__detalle {
+    color: var(--texto-suave);
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.etiqueta-plazo {
+    display: inline-block;
+    margin-top: 0.25rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.etiqueta-plazo--abierto { background-color: #DCFCE7; color: #15803D; }
+.etiqueta-plazo--pendiente { background-color: #DBEAFE; color: #1D4ED8; }
+.etiqueta-plazo--cerrado { background-color: #F1F5F9; color: #475569; }
+
+.nota-input {
+    width: 82px;
+    min-height: 40px;
+    margin: 0 auto;
+    padding: 0.35rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.nota-input:disabled {
+    background-color: #F1F5F9;
+    color: var(--texto-suave);
+    cursor: not-allowed;
+}
+
+.nota-input.nota-modificada {
+    border-color: var(--amarillo);
+    background-color: #FFFBEB;
+}
+
+.nota-input::-webkit-outer-spin-button,
+.nota-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.nota-input[type=number] {
+    -moz-appearance: textfield;
+}
+
+.caja-motivo {
+    margin: 1rem 1.5rem 0;
+    padding: 1rem;
+    border: 1px solid #FDE68A;
+    border-radius: 8px;
+    background-color: #FFFBEB;
+}
+
+.texto-ayuda {
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+}
+
+/* Asistencia */
+.select-asistencia {
+    max-width: 160px;
+    min-height: 40px;
+    font-weight: 600;
+}
+
+.select-asistencia.estado-presente {
+    border-color: #86EFAC;
+    background-color: #F0FDF4;
+    color: #15803D;
+}
+
+.select-asistencia.estado-falta {
+    border-color: #FECACA;
+    background-color: #FEF2F2;
+    color: var(--rojo);
+}
+
+.etiqueta-estado--falta {
+    background-color: #FEE2E2;
+    color: var(--rojo);
+    border: 1px solid #FECACA;
+}
+
+.etiqueta-estado--pendiente {
+    background-color: #FEF3C7;
+    color: #B45309;
+    border: 1px solid #FDE68A;
+}
+
+/* Reprogramaciones */
+.grid-formularios {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.formulario-tarjeta {
+    padding: 1.5rem;
+    background-color: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    box-shadow: var(--sombra-suave);
+}
+
+.formulario-tarjeta h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.25rem;
+    color: var(--azul-hover);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.formulario-tarjeta > p {
+    color: var(--texto-suave);
+    font-size: 0.88rem;
+}
+
+.texto-reprogramada {
+    display: block;
+    margin-top: 0.2rem;
+    color: #B45309;
+    font-size: 0.8rem;
+}
+
+/* Campo del tema al abrir asistencia */
+.campo-tema {
+    max-width: 420px;
+}

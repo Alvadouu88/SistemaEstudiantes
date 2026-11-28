@@ -1,10 +1,12 @@
 package com.marcos.sistemaestudiantes.repository;
 
-import com.marcos.sistemaestudiantes.dto.DocenteEstadoDto;
 import com.marcos.sistemaestudiantes.model.Docente;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
@@ -25,8 +27,11 @@ public interface DocenteRepository extends JpaRepository<Docente, Long> {
 
     List<Docente> findByActivoTrue();
 
-
-
-    @Query(value = "SELECT id_docente, codigo, nombres, apellidos, correo, telefono FROM docente WHERE activo = false", nativeQuery = true)
-    List<Object[]> listarDocentesInactivosBruto();
+    // Búsqueda por código, documento, nombres, apellidos o correo (ignora mayúsculas)
+    @Query("SELECT x FROM Docente x WHERE LOWER(x.codigo) LIKE LOWER(CONCAT('%', :texto, '%')) " +
+            "OR LOWER(x.numeroDocumento) LIKE LOWER(CONCAT('%', :texto, '%')) " +
+            "OR LOWER(CONCAT(x.nombres, ' ', x.apellidos)) LIKE LOWER(CONCAT('%', :texto, '%')) " +
+            "OR LOWER(CONCAT(x.apellidos, ' ', x.nombres)) LIKE LOWER(CONCAT('%', :texto, '%')) " +
+            "OR LOWER(COALESCE(x.correo, '')) LIKE LOWER(CONCAT('%', :texto, '%'))")
+    Page<Docente> buscar(@Param("texto") String texto, Pageable pageable);
 }

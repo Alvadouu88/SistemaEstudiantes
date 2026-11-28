@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(
@@ -33,12 +35,21 @@ public class PlanCurso {
     @Column(name = "ciclo", nullable = false)
     private Short ciclo;
 
-    @Column(name = "creditos", precision = 4, scale = 1)
+    @Column(name = "creditos", nullable = false, precision = 4, scale = 1)
     private BigDecimal creditos;
 
-    @Column(name = "horas_semanales", precision = 4, scale = 1)
+    @Column(name = "horas_semanales", nullable = false, precision = 4, scale = 1)
     private BigDecimal horasSemanales;
 
-    @Column(name = "cantidad_sesiones")
+    @Column(name = "cantidad_sesiones", nullable = false)
     private Short cantidadSesiones;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "plan_curso_prerrequisito",
+            joinColumns = @JoinColumn(name = "id_plan_curso"),
+            inverseJoinColumns = @JoinColumn(name = "id_plan_curso_requisito")
+    )
+    @Builder.Default
+    private Set<PlanCurso> prerrequisitos = new HashSet<>();
 }

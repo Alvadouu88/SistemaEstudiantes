@@ -12,4 +12,8 @@ public interface PlanCursoRepository extends JpaRepository<PlanCurso, Long> {
     List<PlanCurso> findByPlanEstudioId(Long planId);
     List<PlanCurso> findByPlanEstudioIdAndCiclo(Long planId, Integer ciclo);
     Optional<PlanCurso> findByPlanEstudioIdAndCursoId(Long planId, Long cursoId);
+
+    List<PlanCurso> findByPlanEstudio_IdOrderByCicloAscCurso_CodigoAsc(Long planId);
+
+    List<PlanCurso> findByCurso_IdOrderByPlanEstudio_CodigoAsc(Long cursoId);
 }

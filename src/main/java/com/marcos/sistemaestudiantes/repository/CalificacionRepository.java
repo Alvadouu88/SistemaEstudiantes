@@ -13,6 +13,8 @@ import java.util.Optional;
 public interface CalificacionRepository extends JpaRepository<Calificacion, Long> {
     List<Calificacion> findByDetalleMatricula_Seccion_Id(Long idSeccion);
 
+    List<Calificacion> findByDetalleMatricula_Id(Long idDetalle);
+
     Optional<Calificacion> findByDetalleMatricula_IdAndEvaluacion_Id(Long idDetalle, Long idEvaluacion);
 
     @Query("SELECT c FROM Calificacion c " +

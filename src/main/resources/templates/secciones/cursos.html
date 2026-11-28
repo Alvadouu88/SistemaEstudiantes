@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secciones | Sistema Estudiantes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+</head>
+<body class="con-sidebar">
+<aside th:replace="~{fragments/sidebar :: sidebar('secciones')}"></aside>
+
+<main class="contenedor-principal">
+    <section class="encabezado-pagina">
+        <div>
+            <h1>Secciones</h1>
+            <p>Elige un curso para ver sus secciones, cambiar de docente o corregir notas.</p>
+        </div>
+    </section>
+
+    <div class="barra-herramientas">
+        <form class="campo" th:action="@{/secciones}" method="get">
+            <label class="form-label mb-0" for="periodo">Periodo</label>
+            <select class="form-select" id="periodo" name="periodo" onchange="this.form.submit()">
+                <option th:each="p : ${periodos}" th:value="${p.id}" th:selected="${p.id == periodoSeleccionado}"
+                        th:text="${p.codigo + (p.estado == 'EN_CURSO' ? ' · En curso' : (p.estado == 'PLANIFICADO' ? ' · Planificado' : ' · Cerrado'))}">2026-2</option>
+            </select>
+        </form>
+        <div class="campo campo--crecer">
+            <label class="form-label mb-0" for="buscarCurso">Buscar curso</label>
+            <input class="form-control" type="search" id="buscarCurso" placeholder="Nombre, código o docente"
+                   data-filtro-texto="#gridCursos" data-contador="#totalCursos">
+        </div>
+        <p class="mb-0 text-muted small align-self-center"><span id="totalCursos" th:text="${#lists.size(cursos)}">0</span> curso(s)</p>
+    </div>
+
+    <section class="grid-tarjetas" id="gridCursos">
+        <a class="tarjeta-seleccion" th:each="c : ${cursos}"
+           th:href="@{/secciones(periodo=${periodoSeleccionado}, planCurso=${c.idPlanCurso})}"
+           th:attr="data-buscar=${c.codigoCurso + ' ' + c.nombreCurso + ' ' + #strings.listJoin(c.docentes, ' ')}">
+            <div class="tarjeta-seleccion__cabecera">
+                <div>
+                    <span class="codigo-curso" th:text="${c.codigoCurso}">ISI001</span>
+                    <h2 class="tarjeta-seleccion__titulo" th:text="${c.nombreCurso}">Curso</h2>
+                </div>
+                <span class="etiqueta-tipo" th:text="'Ciclo ' + ${c.ciclo}">Ciclo 1</span>
+            </div>
+            <p class="tarjeta-seleccion__subtitulo">
+                <i class="bi bi-person-badge" aria-hidden="true"></i>
+                <span th:text="${#strings.listJoin(c.docentes, ' · ')}">Docente</span>
+            </p>
+            <div>
+                <div class="d-flex justify-content-between small text-muted mb-1">
+                    <span>Ocupación</span>
+                    <span th:text="${c.matriculados + ' / ' + c.cupoTotal + ' (' + c.ocupacion + '%)'}">2 / 30</span>
+                </div>
+                <div class="barra-ocupacion"
+                     th:classappend="${c.ocupacion >= 100} ? ' barra-ocupacion--llena' : (${c.ocupacion >= 85} ? ' barra-ocupacion--alta' : '')">
+                    <span th:style="'width:' + ${c.ocupacion > 100 ? 100 : c.ocupacion} + '%'"></span>
+                </div>
+            </div>
+            <div class="tarjeta-seleccion__metricas">
+                <div class="metrica">
+                    <span class="metrica__valor" th:text="${c.secciones}">1</span>
+                    <span class="metrica__etiqueta">Secciones</span>
+                </div>
+                <div class="metrica">
+                    <span class="metrica__valor" th:text="${c.matriculados}">2</span>
+                    <span class="metrica__etiqueta">Matriculados</span>
+                </div>
+                <div class="metrica">
+                    <span class="metrica__valor" th:text="${c.codigoPlan}">ISI-2026</span>
+                    <span class="metrica__etiqueta">Plan</span>
+                </div>
+            </div>
+        </a>
+
+        <div class="tarjeta-tabla estado-vacio sin-resultados" th:attr="hidden=${!#lists.isEmpty(cursos)} ? 'hidden' : null">
+            <strong th:text="${#lists.isEmpty(cursos)} ? 'No hay secciones en este periodo.' : 'Ningún curso coincide con la búsqueda.'">Sin resultados</strong>
+        </div>
+    </section>
+</main>
+
+<script th:src="@{/js/filtro-tarjetas.js}"></script>
+</body>
+</html>

@@ -39,4 +39,10 @@ public class UsuarioSecurityService implements UserDetailsService {
                 .disabled(!usuario.getActivo())
                 .build();
     }
+
+    // Usuario que inició sesión (para registrar quién hizo cada cambio)
+    public Usuario obtenerUsuario(String nombreUsuario) {
+        return usuarioRepository.findByNombreUsuario(nombreUsuario)
+                .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
+    }
 }

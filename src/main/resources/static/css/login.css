@@ -266,6 +266,35 @@ body {
     letter-spacing: 0.4px;
 }
 
+.sesion-iniciada {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.sesion-iniciada__icono {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background-color: #DCFCE7;
+    color: #16A34A;
+    font-size: 26px;
+    font-weight: 800;
+}
+
+.btn-cerrar-sesion {
+    color: var(--text-secondary);
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.btn-cerrar-sesion:hover {
+    color: #DC2626;
+}
+
 .role-option-description {
     color: var(--text-secondary);
     font-size: 13px;

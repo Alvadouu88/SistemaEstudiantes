@@ -11,4 +11,10 @@ public interface SeccionRepository extends JpaRepository<Seccion, Long> {
 
     // Método necesario para el LoginController
     List<Seccion> findByDocenteId(Long docenteId);
+
+    List<Seccion> findByPeriodo_IdOrderByCodigoAsc(Long idPeriodo);
+
+    boolean existsByPlanCurso_IdAndEstadoNot(Long idPlanCurso, String estado);
+
+    long countByPeriodo_Id(Long idPeriodo);
 }

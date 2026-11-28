@@ -1,13 +1,17 @@
 package com.marcos.sistemaestudiantes.model;
+
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.math.BigDecimal;
-
+/**
+ * Evaluación de una sección: instancia del esquema {@link EvaluacionCurso}.
+ * La BD la crea automáticamente. Su fecha se calcula con los horarios y, si se
+ * aprueba una {@link SolicitudReprogramacion}, toma la nueva fecha (vista v_evaluacion_seccion).
+ */
 @Entity
 @Table(
         name = "evaluacion",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"id_seccion", "codigo"})
+        uniqueConstraints = @UniqueConstraint(columnNames = {"id_seccion", "id_evaluacion_curso"})
 )
 @Getter
 @Setter
@@ -25,12 +29,7 @@ public class Evaluacion {
     @JoinColumn(name = "id_seccion", nullable = false)
     private Seccion seccion;
 
-    @Column(name = "codigo", nullable = false, length = 20)
-    private String codigo;
-
-    @Column(name = "nombre", nullable = false, length = 100)
-    private String nombre;
-
-    @Column(name = "peso_porcentaje", nullable = false, precision = 5, scale = 2)
-    private BigDecimal pesoPorcentaje;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_evaluacion_curso", nullable = false)
+    private EvaluacionCurso evaluacionCurso;
 }

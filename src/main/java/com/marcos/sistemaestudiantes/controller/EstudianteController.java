@@ -1,6 +1,5 @@
 package com.marcos.sistemaestudiantes.controller;
 
-import com.marcos.sistemaestudiantes.dto.EstudiantePromedioDto;
 import com.marcos.sistemaestudiantes.dto.EstudianteRequestDto;
 import com.marcos.sistemaestudiantes.dto.EstudianteResponseDto;
 import com.marcos.sistemaestudiantes.service.EstudianteService;
@@ -12,7 +11,6 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.List;
 
 @Controller
 @RequestMapping("/estudiantes")
@@ -28,8 +26,9 @@ public class EstudianteController {
     public String listar(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
+            @RequestParam(name = "q", required = false) String busqueda,
             Model model) {
-        return cargarVistaPaginada(model, new EstudianteRequestDto("", "DNI", "", "", "", null, "", "", "ACTIVO"), null, false, page, size);
+        return cargarVistaPaginada(model, new EstudianteRequestDto("", "DNI", "", "", "", null, "", "", "ACTIVO"), null, false, busqueda, page, size);
     }
 
     @PostMapping("/guardar")
@@ -43,7 +42,7 @@ public class EstudianteController {
             RedirectAttributes redirectAttributes) {
 
         if (bindingResult.hasErrors()) {
-            return cargarVistaPaginada(model, dto, id, true, page, size);
+            return cargarVistaPaginada(model, dto, id, true, null, page, size);
         }
 
         try {
@@ -57,7 +56,7 @@ public class EstudianteController {
             return "redirect:/estudiantes?page=" + page + "&size=" + size;
         } catch (IllegalArgumentException e) {
             model.addAttribute("error", e.getMessage());
-            return cargarVistaPaginada(model, dto, id, true, page, size);
+            return cargarVistaPaginada(model, dto, id, true, null, page, size);
         }
     }
 
@@ -91,22 +90,16 @@ public class EstudianteController {
         return "redirect:/estudiantes?page=" + page + "&size=" + size;
     }
 
-    private String cargarVistaPaginada(Model model, EstudianteRequestDto estudianteDto, Long id, boolean abrirModal, int page, int size) {
-        Page<EstudianteResponseDto> paginaEstudiantes = estudianteService.listarTodosPaginado(page, size);
+    private String cargarVistaPaginada(Model model, EstudianteRequestDto estudianteDto, Long id, boolean abrirModal, String busqueda, int page, int size) {
+        Page<EstudianteResponseDto> paginaEstudiantes = estudianteService.listarTodosPaginado(busqueda, page, size);
 
         model.addAttribute("pagina", paginaEstudiantes);
         model.addAttribute("estudiantes", paginaEstudiantes.getContent());
         model.addAttribute("estudiante", estudianteDto);
         model.addAttribute("estudianteId", id);
         model.addAttribute("abrirModal", abrirModal);
+        model.addAttribute("busqueda", busqueda == null ? "" : busqueda.trim());
 
-        return "estudiantes/estudiantes"; // O "estudiantes/estudiantes" dependiendo de tu estructura de carpetas
-    }
-
-    @GetMapping("/promedios")
-    public String verTablaPromedios(Model model) {
-        List<EstudiantePromedioDto> promedios = estudianteService.listarPromediosEstudiantes();
-        model.addAttribute("promedios", promedios);
-        return "dashboards/reporteEstudiantes";
+        return "estudiantes/estudiantes";
     }
 }

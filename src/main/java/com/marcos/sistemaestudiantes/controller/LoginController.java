@@ -1,12 +1,18 @@
 package com.marcos.sistemaestudiantes.controller;
 
 
+import com.marcos.sistemaestudiantes.dto.ClaseProgramadaDto;
 import com.marcos.sistemaestudiantes.model.Seccion;
 import com.marcos.sistemaestudiantes.model.Usuario;
 import com.marcos.sistemaestudiantes.repository.SeccionRepository;
 import com.marcos.sistemaestudiantes.repository.UsuarioRepository;
+import com.marcos.sistemaestudiantes.service.ClaseService;
+import com.marcos.sistemaestudiantes.service.CursoService;
+import com.marcos.sistemaestudiantes.service.DocenteService;
+import com.marcos.sistemaestudiantes.service.EstudianteService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Controller;
@@ -15,7 +21,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 @Controller
@@ -24,12 +32,22 @@ public class LoginController {
 
     private final UsuarioRepository usuarioRepository;
     private final SeccionRepository seccionRepository;
+    private final ClaseService claseService;
+    private final CursoService cursoService;
+    private final DocenteService docenteService;
+    private final EstudianteService estudianteService;
 
     @GetMapping("/login")
-    public String mostrarLogin() {
+    public String mostrarLogin(Authentication authentication) {
+        // Si ya inició sesión, pasa directo a elegir el rol
+        if (authentication != null && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken)) {
+            return "redirect:/seleccionar-rol";
+        }
         return "login";
     }
 
+    // Tras iniciar sesión: la misma pantalla de login con el modal de selección de rol
     @GetMapping("/seleccionar-rol")
     public String mostrarSelectorRol(
             Authentication authentication,
@@ -45,10 +63,15 @@ public class LoginController {
                 .map(rol -> rol.substring(5))
                 .toList();
 
-        model.addAttribute("roles", roles);
-        model.addAttribute("nombreUsuario", authentication.getName());
+        String nombreMostrar = usuarioRepository.findByNombreUsuario(authentication.getName())
+                .map(Usuario::getNombreMostrar)
+                .orElse(authentication.getName());
 
-        return "seleccionar-rol";
+        model.addAttribute("roles", roles);
+        model.addAttribute("nombreUsuario", nombreMostrar);
+        model.addAttribute("seleccionarRol", true);
+
+        return "login";
     }
 
     @PostMapping("/seleccionar-rol")
@@ -90,15 +113,29 @@ public class LoginController {
             Usuario usuario = usuarioRepository.findByNombreUsuario(authentication.getName())
                     .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-            if (usuario.getDocente() != null) {
-                List<Seccion> misSecciones = seccionRepository.findByDocenteId(usuario.getDocente().getId());
-                model.addAttribute("secciones", misSecciones);
-            } else {
-                model.addAttribute("secciones", List.of());
-            }
+            // Secciones abiertas del docente con su próxima clase
+            List<Seccion> misSecciones = usuario.getDocente() == null ? List.of()
+                    : seccionRepository.findByDocenteId(usuario.getDocente().getId()).stream()
+                    .filter(s -> "ABIERTA".equals(s.getEstado()))
+                    .toList();
+
+            Map<Long, ClaseProgramadaDto> proximasClases = new HashMap<>();
+            misSecciones.forEach(s -> claseService.proximaClase(s.getId()).ifPresent(c -> proximasClases.put(s.getId(), c)));
+
+            model.addAttribute("nombreMostrar", usuario.getNombreMostrar());
+            model.addAttribute("secciones", misSecciones);
+            model.addAttribute("proximasClases", proximasClases);
 
             return "inicio-docente";
         }
+
+        // Cifras de las tarjetas del menú del administrador
+        model.addAttribute("nombreMostrar", usuarioRepository.findByNombreUsuario(authentication.getName())
+                .map(Usuario::getNombreMostrar)
+                .orElse(authentication.getName()));
+        model.addAttribute("estudiantesActivos", estudianteService.contarActivos());
+        model.addAttribute("docentesActivos", docenteService.contarActivos());
+        model.addAttribute("cursosActivos", cursoService.contarActivos());
 
         return "inicio";
     }

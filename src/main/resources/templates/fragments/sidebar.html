@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+    Sidebar de navegación del administrador (retráctil).
+    Uso: <aside th:replace="~{fragments/sidebar :: sidebar('cursos')}"></aside>
+    El parámetro marca el enlace activo. Requiere /css/sidebar.css y la clase "con-sidebar" en <body>.
+-->
+<aside class="sidebar-admin" th:fragment="sidebar(activo)">
+    <!-- Aplica el modo mini guardado antes de pintar, para evitar el parpadeo -->
+    <script>
+        if (localStorage.getItem("sidebarMini") === "1" && window.matchMedia("(min-width: 901px)").matches) {
+            document.body.classList.add("sidebar-mini");
+        }
+    </script>
+
+    <div class="sidebar-admin__cabecera">
+        <a class="sidebar-admin__marca" th:href="@{/inicio}">
+            <img th:src="@{/images/logo2.png}" alt="Sistema Estudiantes — inicio">
+        </a>
+        <button type="button" class="sidebar-admin__alternar" id="btnAlternarSidebar"
+                aria-label="Mostrar u ocultar el menú" aria-expanded="false" title="Mostrar / ocultar menú">
+            <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    <nav class="sidebar-admin__nav" aria-label="Navegación principal">
+        <a th:href="@{/inicio}" th:classappend="${activo == 'inicio'} ? 'activo'" title="Inicio">
+            <i class="bi bi-house-door" aria-hidden="true"></i><span>Inicio</span>
+        </a>
+
+        <span class="sidebar-admin__grupo">Gestión</span>
+        <a th:href="@{/estudiantes}" th:classappend="${activo == 'estudiantes'} ? 'activo'" title="Estudiantes">
+            <i class="bi bi-mortarboard" aria-hidden="true"></i><span>Estudiantes</span>
+        </a>
+        <a th:href="@{/docentes}" th:classappend="${activo == 'docentes'} ? 'activo'" title="Docentes">
+            <i class="bi bi-person-badge" aria-hidden="true"></i><span>Docentes</span>
+        </a>
+        <a th:href="@{/cursos}" th:classappend="${activo == 'cursos'} ? 'activo'" title="Cursos">
+            <i class="bi bi-journal-bookmark" aria-hidden="true"></i><span>Cursos</span>
+        </a>
+
+        <span class="sidebar-admin__grupo">Académico</span>
+        <a th:href="@{/periodos}" th:classappend="${activo == 'periodos'} ? 'activo'" title="Periodos académicos">
+            <i class="bi bi-calendar3" aria-hidden="true"></i><span>Periodos académicos</span>
+        </a>
+        <a th:href="@{/malla}" th:classappend="${activo == 'malla'} ? 'activo'" title="Malla curricular">
+            <i class="bi bi-diagram-3" aria-hidden="true"></i><span>Malla curricular</span>
+        </a>
+        <a th:href="@{/secciones}" th:classappend="${activo == 'secciones'} ? 'activo'" title="Secciones">
+            <i class="bi bi-people" aria-hidden="true"></i><span>Secciones</span>
+        </a>
+        <a th:href="@{/solicitudes}" th:classappend="${activo == 'solicitudes'} ? 'activo'" title="Solicitudes de reprogramación">
+            <i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>Solicitudes</span>
+            <span class="sidebar-admin__badge" th:if="${solicitudesPendientes != null and solicitudesPendientes > 0}"
+                  th:text="${solicitudesPendientes}" th:title="${solicitudesPendientes} + ' pendiente(s)'">2</span>
+        </a>
+
+        <span class="sidebar-admin__grupo">Reportes</span>
+        <a th:href="@{/dashboard/principal}" th:classappend="${activo == 'dashboards'} ? 'activo'" title="Dashboards">
+            <i class="bi bi-bar-chart" aria-hidden="true"></i><span>Dashboards</span>
+        </a>
+        <a th:href="@{/matriculas/reporte}" th:classappend="${activo == 'matriculas'} ? 'activo'" title="Matrículas">
+            <i class="bi bi-card-checklist" aria-hidden="true"></i><span>Matrículas</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-admin__pie">
+        <span class="sidebar-admin__usuario" th:text="${#authentication != null ? #authentication.name : ''}">admin</span>
+        <a class="sidebar-admin__enlace-secundario" th:href="@{/seleccionar-rol}" title="Cambiar rol">
+            <i class="bi bi-arrow-left-right" aria-hidden="true"></i><span>Cambiar rol</span>
+        </a>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="sidebar-admin__salir" title="Cerrar sesión">
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Cerrar sesión</span>
+            </button>
+        </form>
+    </div>
+
+    <script th:src="@{/js/sidebar.js}"></script>
+</aside>
+
+<!--
+    Sidebar del docente (mismo diseño que el del administrador).
+    Uso: <aside th:replace="~{fragments/sidebar :: sidebarDocente('asistencia', ${seccion})}"></aside>
+    Con una sección muestra su menú (resumen, alumnos, asistencia, evaluaciones, calificaciones y reprogramaciones).
+-->
+<aside class="sidebar-admin" th:fragment="sidebarDocente(activo, seccion)">
+    <script>
+        if (localStorage.getItem("sidebarMini") === "1" && window.matchMedia("(min-width: 901px)").matches) {
+            document.body.classList.add("sidebar-mini");
+        }
+    </script>
+
+    <div class="sidebar-admin__cabecera">
+        <a class="sidebar-admin__marca" th:href="@{/inicio}">
+            <img th:src="@{/images/logo2.png}" alt="Sistema Estudiantes — inicio">
+        </a>
+        <button type="button" class="sidebar-admin__alternar" id="btnAlternarSidebar"
+                aria-label="Mostrar u ocultar el menú" aria-expanded="false" title="Mostrar / ocultar menú">
+            <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    <nav class="sidebar-admin__nav" aria-label="Navegación del docente">
+        <a th:href="@{/inicio}" th:classappend="${activo == 'inicio'} ? 'activo'" title="Mis secciones">
+            <i class="bi bi-grid" aria-hidden="true"></i><span>Mis secciones</span>
+        </a>
+        <a th:href="@{/mis-solicitudes}" th:classappend="${activo == 'solicitudes'} ? 'activo'" title="Mis solicitudes">
+            <i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>Mis solicitudes</span>
+        </a>
+
+        <th:block th:if="${seccion != null}">
+            <span class="sidebar-admin__grupo" th:text="'Sección ' + ${seccion.codigo}">Sección ISI101-A</span>
+            <span class="sidebar-admin__seccion" th:text="${seccion.planCurso.curso.nombre}">Curso</span>
+            <a th:href="@{/mis-secciones/{id}(id=${seccion.id})}" th:classappend="${activo == 'resumen'} ? 'activo'" title="Resumen">
+                <i class="bi bi-info-circle" aria-hidden="true"></i><span>Resumen</span>
+            </a>
+            <a th:href="@{/mis-secciones/{id}/alumnos(id=${seccion.id})}" th:classappend="${activo == 'alumnos'} ? 'activo'" title="Alumnos">
+                <i class="bi bi-people" aria-hidden="true"></i><span>Alumnos</span>
+            </a>
+            <a th:href="@{/mis-secciones/{id}/asistencia(id=${seccion.id})}" th:classappend="${activo == 'asistencia'} ? 'activo'" title="Asistencia">
+                <i class="bi bi-calendar-check" aria-hidden="true"></i><span>Asistencia</span>
+            </a>
+            <a th:href="@{/mis-secciones/{id}/evaluaciones(id=${seccion.id})}" th:classappend="${activo == 'evaluaciones'} ? 'activo'" title="Evaluaciones">
+                <i class="bi bi-journal-text" aria-hidden="true"></i><span>Evaluaciones</span>
+            </a>
+            <a th:href="@{/mis-secciones/{id}/calificaciones(id=${seccion.id})}" th:classappend="${activo == 'calificaciones'} ? 'activo'" title="Calificaciones">
+                <i class="bi bi-pencil-square" aria-hidden="true"></i><span>Calificaciones</span>
+            </a>
+            <a th:href="@{/mis-secciones/{id}/reprogramaciones(id=${seccion.id})}" th:classappend="${activo == 'reprogramaciones'} ? 'activo'" title="Reprogramaciones">
+                <i class="bi bi-calendar2-week" aria-hidden="true"></i><span>Reprogramaciones</span>
+            </a>
+        </th:block>
+    </nav>
+
+    <div class="sidebar-admin__pie">
+        <span class="sidebar-admin__usuario" th:text="${#authentication != null ? #authentication.name : ''}">docente</span>
+        <a class="sidebar-admin__enlace-secundario" th:href="@{/seleccionar-rol}" title="Cambiar rol">
+            <i class="bi bi-arrow-left-right" aria-hidden="true"></i><span>Cambiar rol</span>
+        </a>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="sidebar-admin__salir" title="Cerrar sesión">
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Cerrar sesión</span>
+            </button>
+        </form>
+    </div>
+
+    <script th:src="@{/js/sidebar.js}"></script>
+</aside>
+
+</body>
+</html>

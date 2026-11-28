@@ -26,9 +26,10 @@ public class CursoController {
     public String listar(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
+            @RequestParam(name = "q", required = false) String busqueda,
             Model model) {
 
-        return cargarVistaPaginada(model, new CursoRequestDto("", "", "OBLIGATORIO", true), null, false, page, size);
+        return cargarVistaPaginada(model, new CursoRequestDto("", "", "OBLIGATORIO", true), null, false, busqueda, page, size);
     }
 
     @PostMapping("/guardar")
@@ -43,7 +44,7 @@ public class CursoController {
 
         // 1. Validaciones declarativas del DTO (@NotBlank, @Size, etc.)
         if (bindingResult.hasErrors()) {
-            return cargarVistaPaginada(model, dto, id, true, page, size);
+            return cargarVistaPaginada(model, dto, id, true, null, page, size);
         }
 
         try {
@@ -62,7 +63,7 @@ public class CursoController {
         } catch (IllegalArgumentException e) {
             // 3. Captura de errores de regla de negocio
             model.addAttribute("error", e.getMessage());
-            return cargarVistaPaginada(model, dto, id, true, page, size);
+            return cargarVistaPaginada(model, dto, id, true, null, page, size);
         }
     }
 
@@ -101,10 +102,10 @@ public class CursoController {
     }
 
     // Método auxiliar privado para cargar la vista con la paginación
-    private String cargarVistaPaginada(Model model, CursoRequestDto cursoDto, Long id, boolean abrirModal, int page, int size) {
+    private String cargarVistaPaginada(Model model, CursoRequestDto cursoDto, Long id, boolean abrirModal, String busqueda, int page, int size) {
 
         // Llamamos al nuevo método paginado del Service
-        Page<CursoResponseDto> paginaCursos = cursoService.listarTodosPaginado(page, size);
+        Page<CursoResponseDto> paginaCursos = cursoService.listarTodosPaginado(busqueda, page, size);
 
         // Pasamos el objeto Page completo (para saber total de páginas, si es primera/última, etc.)
         model.addAttribute("pagina", paginaCursos);
@@ -116,13 +117,8 @@ public class CursoController {
         model.addAttribute("curso", cursoDto);
         model.addAttribute("cursoId", id);
         model.addAttribute("abrirModal", abrirModal);
+        model.addAttribute("busqueda", busqueda == null ? "" : busqueda.trim());
 
-        /*
-         * NOTA SOBRE LA RUTA:
-         * Si solucionaste el error Whitelabel moviendo tu archivo a una carpeta "cursos",
-         * deja esto como "cursos/cursos".
-         * Si lo dejaste en la raíz de templates, cámbialo a "cursos".
-         */
         return "cursos/cursos";
     }
 }

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+    Tabla de solicitudes de reprogramación (docente).
+    Uso: <div th:replace="~{fragments/solicitudes :: tabla(${solicitudes}, true)}"></div>
+    El segundo parámetro muestra la columna de sección/curso.
+-->
+<div class="table-responsive" th:fragment="tabla(solicitudes, conSeccion)">
+    <table class="table align-middle mb-0" th:if="${!#lists.isEmpty(solicitudes)}">
+        <thead>
+        <tr>
+            <th>Solicitada</th>
+            <th th:if="${conSeccion}">Sección</th>
+            <th>Qué se reprograma</th>
+            <th>Cambio</th>
+            <th>Motivo</th>
+            <th>Estado</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="s : ${solicitudes}">
+            <td th:text="${#temporals.format(s.solicitadoEn, 'dd/MM/yyyy HH:mm')}">28/11/2026 10:00</td>
+            <td th:if="${conSeccion}">
+                <span class="codigo-curso" th:text="${s.codigoSeccion}">ISI101-A</span>
+                <div class="small text-muted mt-1" th:text="${s.nombreCurso}">Curso</div>
+            </td>
+            <td>
+                <span class="etiqueta-tipo" th:text="${s.tipoTexto}">Clase</span>
+                <div class="mt-1" th:text="${s.detalle}">PC1</div>
+            </td>
+            <td>
+                <span th:text="${#temporals.format(s.fechaOriginal, 'dd/MM/yyyy')}">30/11</span>
+                <i class="bi bi-arrow-right" aria-label="pasa a"></i>
+                <strong th:text="${#temporals.format(s.fechaNueva, 'dd/MM/yyyy')}">05/12</strong>
+                <div class="small text-muted" th:if="${s.clase}" th:text="${s.horarioNuevo}">09:00 – 11:00</div>
+            </td>
+            <td th:text="${s.motivo}">Motivo</td>
+            <td>
+                <span class="etiqueta-estado"
+                      th:classappend="${s.estado == 'APROBADA'} ? ' etiqueta-estado--activo' : (${s.estado == 'RECHAZADA'} ? ' etiqueta-estado--falta' : ' etiqueta-estado--pendiente')"
+                      th:text="${s.estadoTexto}">Pendiente</span>
+                <div class="small text-muted mt-1" th:if="${s.comentarioResolucion != null}" th:text="${s.comentarioResolucion}">Comentario</div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <div class="estado-vacio" th:if="${#lists.isEmpty(solicitudes)}">
+        <strong>Aún no hay solicitudes.</strong>
+    </div>
+</div>
+
+</body>
+</html>

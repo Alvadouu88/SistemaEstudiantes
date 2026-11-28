@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${status == 404 ? 'Página no encontrada' : (status == 403 ? 'Acceso denegado' : 'Error')} + ' | Sistema Estudiantes'">Error | Sistema Estudiantes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body class="pagina-error">
+
+<!-- Página de error común (404, 403, 500…): sin sidebar para que funcione también sin sesión -->
+<main class="tarjeta-error">
+    <img class="tarjeta-error__logo" th:src="@{/images/logo2.png}" alt="Sistema Estudiantes">
+
+    <th:block th:switch="${status}">
+        <th:block th:case="404">
+            <i class="bi bi-signpost-split tarjeta-error__icono" aria-hidden="true"></i>
+            <h1>No encontramos esta página</h1>
+            <p>La dirección no existe o fue movida. Revisa el enlace o vuelve al inicio.</p>
+        </th:block>
+        <th:block th:case="403">
+            <i class="bi bi-shield-lock tarjeta-error__icono" aria-hidden="true"></i>
+            <h1>No tienes acceso a esta página</h1>
+            <p>Tu rol activo no permite ver esta pantalla. Cambia de rol o vuelve al inicio.</p>
+        </th:block>
+        <th:block th:case="*">
+            <i class="bi bi-exclamation-octagon tarjeta-error__icono" aria-hidden="true"></i>
+            <h1>Algo salió mal</h1>
+            <p>Ocurrió un error inesperado. Intenta de nuevo en unos minutos; si persiste, avisa al administrador.</p>
+        </th:block>
+    </th:block>
+
+    <p class="tarjeta-error__codigo" th:if="${status != null}" th:text="'Código ' + ${status}">Código 404</p>
+
+    <div class="tarjeta-error__acciones">
+        <a class="btn btn-agregar" th:href="@{/inicio}">Ir al inicio</a>
+        <a class="btn btn-cancelar" th:if="${status == 403}" th:href="@{/seleccionar-rol}">Cambiar rol</a>
+    </div>
+</main>
+
+</body>
+</html>

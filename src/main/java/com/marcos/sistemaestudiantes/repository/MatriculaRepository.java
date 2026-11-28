@@ -14,6 +14,11 @@ public interface MatriculaRepository extends JpaRepository<Matricula, Long> {
     Optional<Matricula> findByEstudiantePlanIdAndPeriodoId(Long estudiantePlanId, Long periodoId);
     List<Matricula> findByPeriodoId(Long periodoId);
 
+    boolean existsByPeriodo_Id(Long idPeriodo);
+
+    // Historial: matrículas del estudiante, la más reciente primero
+    List<Matricula> findByEstudiantePlan_Estudiante_IdOrderByPeriodo_FechaInicioDesc(Long idEstudiante);
+
     @Query("SELECT new com.marcos.sistemaestudiantes.dto.MatriculaReporteDto(" +
             "m.id, m.fechaMatricula, m.estado, p.codigo, u.nombreUsuario) " + // <- Cambiado a u.nombreUsuario
             "FROM Matricula m " +

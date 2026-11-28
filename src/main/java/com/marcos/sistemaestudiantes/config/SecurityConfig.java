@@ -38,16 +38,17 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // 1. Permisos de Administrador (Gestión total)
                         .requestMatchers("/cursos/**", "/estudiantes/**", "/docentes/**", "/dashboard/**",
-                                "/historial/**", "/matriculas/**").hasRole("ADMINISTRADOR")
+                                "/historial/**", "/matriculas/**", "/malla/**",
+                                "/periodos/**", "/secciones/**", "/solicitudes/**").hasRole("ADMINISTRADOR")
 
                         // 2. Permisos Mixtos (Si quieres que el docente solo VEA el listado general de estudiantes/cursos)
                         //.requestMatchers(HttpMethod.GET, "/estudiantes/**", "/cursos/**").hasAnyRole("ADMINISTRADOR", "DOCENTE")
 
                         // 3. Permisos de Docente (Asistencia, Calificaciones y sus Secciones)
-                        .requestMatchers("/mis-secciones/**", "/calificaciones/**", "/asistencia/**").hasRole("DOCENTE")
+                        .requestMatchers("/mis-secciones/**", "/mis-solicitudes/**", "/calificaciones/**", "/asistencia/**").hasRole("DOCENTE")
 
                         // 4. Rutas públicas
-                        .requestMatchers("/login", "/css/**", "/images/**").permitAll()
+                        .requestMatchers("/login", "/error", "/css/**", "/js/**", "/images/**").permitAll()
 
                         // Cualquier otra petición requiere estar logueado
                         .anyRequest().authenticated()

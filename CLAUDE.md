@@ -7,7 +7,8 @@ Todo el código, nombres, mensajes y comentarios van **en español**.
 
 - Java 17, Spring Boot 4.1 (`spring-boot-starter-webmvc`, `data-jpa`, `security`, `validation`, `thymeleaf`)
 - Thymeleaf + `thymeleaf-extras-springsecurity6`, Bootstrap **5.3.3** por CDN (jsdelivr)
-- PostgreSQL, BD `seguimiento_academico`; `spring.jpa.hibernate.ddl-auto=none` → **el esquema lo maneja la BD**, las entidades deben mapear exactamente tablas/columnas existentes.
+- PostgreSQL, BD `GestorEstudiantes`; `spring.jpa.hibernate.ddl-auto=none` → **el esquema lo manejan los scripts de `base de datos/`** (ver su `LEEME.md`), las entidades deben mapear exactamente tablas/columnas existentes.
+- Credenciales en `.env` (no se sube a git): `URL_DB`, `DB_USER`, `DB_PASSWORD`, `BOOT_USER`, `BOOT_PASSWORD`, importado con `spring.config.import=optional:file:.env[.properties]`.
 - Lombok
 - Paquete raíz: `com.marcos.sistemaestudiantes`
 
@@ -94,10 +95,27 @@ Preferir métodos derivados (`findBySeccion_IdAndEstado`); `@Query` JPQL con `@P
 - Método privado `cargarVistaPaginada(model, dto, id, abrirModal, page, size)` que agrega `pagina`, `<plural>`, `<singular>`, `<singular>Id`, `abrirModal` y devuelve `"cursos/cursos"`.
 - Controller llama al Service, no a repositorios directamente (`SeccionDocenteController` todavía usa repositorios: no es el modelo a seguir).
 
+## Base de datos y reglas de negocio
+
+- Los cambios de esquema van en un script nuevo `base de datos/migracion_NN_<tema>.sql` (dentro de `BEGIN … COMMIT`), con sus casos en `test_reglas.sql`. No se editan scripts ya aplicados.
+- Las reglas de integridad viven en la BD como triggers/constraints (estilo del script: `fn_validar_…` + `trg_validar_…`, mensajes con `RAISE EXCEPTION` en español). Java las muestra traduciendo el error:
+  ```java
+  try {
+      repository.saveAndFlush(entidad);           // flush dentro del try para capturar el trigger
+  } catch (DataAccessException e) {
+      throw MensajeErrorBd.comoExcepcion(e);      // -> IllegalArgumentException con el mensaje de la BD
+  }
+  ```
+- Vistas de la BD se mapean como `@Entity @Immutable` de solo lectura (ej. `EvaluacionSeccionVista` → `v_evaluacion_seccion`).
+- Funciones SQL se llaman con `@Query(value = "SELECT fn_…(:p)", nativeQuery = true)` y `@Transactional` en el método del repositorio.
+- Reportes de varias tablas (dashboard) van en un `@Repository` con `JdbcTemplate` y records (`DashboardRepository`), no en entidades.
+- El docente no reprograma directamente: crea una `SolicitudReprogramacion` (clase o evaluación) y el admin la aprueba en `/solicitudes`. El calendario real de clases (horarios + clases movidas) lo calcula `ClaseService`.
+- Reglas actuales: evaluaciones por curso y periodo (solo editables con el periodo `PLANIFICADO`) (`evaluacion_curso`, semana 1–18, sesión 1–2) replicadas en cada sección; horarios inmutables; cupo, cruces y prerrequisitos al matricular; plazo de notas de 7 días (admin con motivo, auditado); promedio sin redondear parciales.
+
 ## Seguridad y roles
 
 - Roles `ADMINISTRADOR` y `DOCENTE` (`hasRole(...)`). Tras login → `/seleccionar-rol` → rol en sesión `rolActivo` → `/inicio` (o `inicio-docente`).
-- Admin: `/cursos/**`, `/estudiantes/**`, `/docentes/**`, `/dashboard/**`, `/historial/**`, `/matriculas/**`. Docente: `/mis-secciones/**`, `/calificaciones/**`, `/asistencia/**`.
+- Admin: `/cursos/**`, `/estudiantes/**`, `/docentes/**`, `/dashboard/**`, `/historial/**`, `/matriculas/**`, `/malla/**`, `/periodos/**`, `/secciones/**`, `/solicitudes/**` (las evaluaciones están en `/cursos/{id}/evaluaciones` y el historial en `/historial/{idEstudiante}`). Docente: `/mis-secciones/**`, `/mis-solicitudes/**`, `/calificaciones/**`, `/asistencia/**`.
 - **Al crear una ruta nueva, agregarla en `SecurityConfig`.**
 - En rutas de docente validar que la sección pertenezca al docente logueado (`seccion.getDocente().getId().equals(usuario.getDocente().getId())`), si no `redirect:/inicio?error=acceso_denegado`.
 - Formularios POST incluyen el token CSRF:
@@ -122,10 +140,25 @@ Preferir métodos derivados (`findBySeccion_IdAndEstado`); `@Query` JPQL con `@P
 }
 ```
 Tonos de apoyo (Tailwind slate/blue): `#EFF6FF`, `#BFDBFE`, `#DBEAFE`, `#1D4ED8` (azules suaves), `#DCFCE7`/`#15803D` (pill activo), `#FEF2F2`/`#FECACA` (rojo suave), `#F1F5F9`/`#CBD5E1` (gris).
-Nota: `login.css`, `dashboard.css` y `docentes.css` usan nombres en inglés (`--primary`, `--text-primary`…) con los mismos valores; en código nuevo usar los nombres en español.
+Nota: `login.css` y `dashboard.css` usan nombres en inglés (`--primary`, `--text-primary`…) con los mismos valores; en código nuevo usar los nombres en español.
+
+### Sidebar del administrador
+- Toda pantalla de admin usa el fragmento `templates/fragments/sidebar.html` en lugar de una barra superior:
+  ```html
+  <link rel="stylesheet" th:href="@{/css/sidebar.css}">   <!-- en <head>, después de main.css -->
+  <body class="con-sidebar">
+  <aside th:replace="~{fragments/sidebar :: sidebar('cursos')}"></aside>  <!-- parámetro = enlace activo -->
+  ```
+- Al crear una pantalla de admin nueva, agregar su enlace en el fragmento (grupos Gestión / Académico / Reportes) con un ícono de Bootstrap Icons (`<i class="bi bi-…"></i><span>Texto</span>`).
+- Es retráctil: el botón ☰ agrega `sidebar-mini` al `<body>` (solo íconos) y la preferencia se guarda en `localStorage`.
+- Las pantallas que dependen de una entidad no van al sidebar: se abren con un botón en su lista (ej. Cursos → Evaluaciones, Estudiantes → Ver historial).
+- Las pantallas del docente usan el mismo diseño: `fragments/sidebar :: sidebarDocente('asistencia', ${seccion})` (con `seccion = null` fuera de una sección) y cargan además `/css/docente.css`.
+- Listas que se eligen antes del detalle se muestran como tarjetas (`grid-tarjetas` + `tarjeta-seleccion`), con filtro en el navegador usando `/js/filtro-tarjetas.js` (`data-filtro-texto`, `data-filtro-campo`, `data-buscar`). Ej.: Secciones → cursos, Malla → planes.
 
 ### Hojas de estilo por tipo de pantalla
-- **Pantallas CRUD de admin** (cursos, docentes, estudiantes): Bootstrap 5.3.3 + `/css/main.css`. Layout: `header.barra-superior` (logo `logo2.png` + "Volver al inicio") → `main.contenedor-principal` → `section.encabezado-pagina` (h1 + p + botón `btn btn-agregar`) → alertas `exito`/`error` → `section.tarjeta-tabla` con `tarjeta-tabla__cabecera`, tabla `table align-middle mb-0`, paginación Bootstrap y `estado-vacio` → modal de formulario + modal `confirmacionModal` + `form#formAccion` oculto.
+- **Pantallas CRUD de admin** (cursos, docentes, estudiantes): Bootstrap 5.3.3 + `/css/main.css` + `/css/sidebar.css`. Layout: sidebar → `main.contenedor-principal` → `section.encabezado-pagina` (h1 + p + botón `btn btn-agregar`) → alertas `exito`/`error` → `section.tarjeta-tabla` con `tarjeta-tabla__cabecera` (título, conteo y buscador `form.buscador-tabla` con parámetro `q`), tabla `table tabla-responsiva align-middle mb-0` (cada `<td>` con `data-label`, en móvil se apila como tarjeta), paginación Bootstrap que conserva `q` y `estado-vacio` (uno sin datos y otro sin resultados) → modal de formulario + modal `confirmacionModal` + `form#formAccion` oculto.
+- **Acciones de fila**: botón `btn-editar` visible + menú `⋯` (`dropdown` con `btn-mas`, `menu-acciones` y `data-bs-popper-config='{"strategy":"fixed"}'`) para las demás acciones; `Desactivar` va en el menú como `dropdown-item btn-desactivar`.
+- **Errores**: `templates/error.html` (404/403/500) sin sidebar; `/error` es público en `SecurityConfig`.
 - **Panel de docente / sección**: `/css/seccion.css` o `/css/inicio-docente.css` (sin Bootstrap), layout con `aside.sidebar` + `main.main-content`, navegación `sidebar-nav` con clase `activo` en el ítem actual.
 - **Login / selección de rol**: `/css/login.css`.
 
@@ -158,7 +191,7 @@ Nota: `login.css`, `dashboard.css` y `docentes.css` usan nombres en inglés (`--
 
 ## Inconsistencias conocidas (no replicar)
 
-- `SeccionDocenteController` accede directo a los repositorios; la lógica debería pasar a services.
+- `SeccionDocenteController` todavía accede a repositorios para alumnos y asistencia (calificaciones y evaluaciones ya usan services).
 - El historial académico se calcula desde `Calificacion` (no existe tabla `historial_academico`).
 - Los DTOs son siempre `record`; los de reportes se llaman `<Entidad>ReporteDto` (no `RequestDto`).
 
@@ -167,4 +200,4 @@ Nota: `login.css`, `dashboard.css` y `docentes.css` usan nombres en inglés (`--
 ```
 ./mvnw spring-boot:run
 ```
-Requiere PostgreSQL local con la BD `seguimiento_academico` (ver `application.properties`). Admin inicial desde `app.bootstrap.admin.*`.
+Requiere PostgreSQL local con la BD creada según `base de datos/LEEME.md` y el archivo `.env`. Admin inicial desde `BOOT_USER`/`BOOT_PASSWORD`.

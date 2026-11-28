@@ -1,7 +1,6 @@
 package com.marcos.sistemaestudiantes.controller;
 
 
-import com.marcos.sistemaestudiantes.dto.DocenteEstadoDto;
 import com.marcos.sistemaestudiantes.dto.DocenteRequestDto;
 import com.marcos.sistemaestudiantes.dto.DocenteResponseDto;
 import com.marcos.sistemaestudiantes.service.DocenteService;
@@ -13,7 +12,6 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.List;
 
 @Controller
 @RequestMapping("/docentes")
@@ -29,8 +27,9 @@ public class DocenteController {
     public String listar(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
+            @RequestParam(name = "q", required = false) String busqueda,
             Model model) {
-        return cargarVistaPaginada(model, new DocenteRequestDto("", "DNI", "", "", "", "", "", true), null, false, page, size);
+        return cargarVistaPaginada(model, new DocenteRequestDto("", "DNI", "", "", "", "", "", true), null, false, busqueda, page, size);
     }
 
     @PostMapping("/guardar")
@@ -44,7 +43,7 @@ public class DocenteController {
             RedirectAttributes redirectAttributes) {
 
         if (bindingResult.hasErrors()) {
-            return cargarVistaPaginada(model, dto, id, true, page, size);
+            return cargarVistaPaginada(model, dto, id, true, null, page, size);
         }
 
         try {
@@ -58,7 +57,7 @@ public class DocenteController {
             return "redirect:/docentes?page=" + page + "&size=" + size;
         } catch (IllegalArgumentException e) {
             model.addAttribute("error", e.getMessage());
-            return cargarVistaPaginada(model, dto, id, true, page, size);
+            return cargarVistaPaginada(model, dto, id, true, null, page, size);
         }
     }
 
@@ -92,27 +91,16 @@ public class DocenteController {
         return "redirect:/docentes?page=" + page + "&size=" + size;
     }
 
-    private String cargarVistaPaginada(Model model, DocenteRequestDto docenteDto, Long id, boolean abrirModal, int page, int size) {
-        Page<DocenteResponseDto> paginaDocentes = docenteService.listarTodosPaginado(page, size);
+    private String cargarVistaPaginada(Model model, DocenteRequestDto docenteDto, Long id, boolean abrirModal, String busqueda, int page, int size) {
+        Page<DocenteResponseDto> paginaDocentes = docenteService.listarTodosPaginado(busqueda, page, size);
 
         model.addAttribute("pagina", paginaDocentes);
         model.addAttribute("docentes", paginaDocentes.getContent());
         model.addAttribute("docente", docenteDto);
         model.addAttribute("docenteId", id);
         model.addAttribute("abrirModal", abrirModal);
+        model.addAttribute("busqueda", busqueda == null ? "" : busqueda.trim());
 
-        return "docentes/docentes"; // O "docentes/docentes" según tu estructura de carpetas
-    }
-
-    @GetMapping("/resumen-estado")
-    public String verResumenDocentes(Model model) {
-        model.addAttribute("totalDocentes", docenteService.obtenerTotalDocentes());
-        model.addAttribute("totalActivos", docenteService.obtenerDocentesActivos());
-        model.addAttribute("totalInactivos", docenteService.obtenerDocentesInactivos());
-
-        List<DocenteEstadoDto> listaInactivos = docenteService.listarDocentesInactivos();
-        model.addAttribute("docentesInactivos", listaInactivos);
-
-        return "dashboards/reporteDocentesEstado";
+        return "docentes/docentes";
     }
 }

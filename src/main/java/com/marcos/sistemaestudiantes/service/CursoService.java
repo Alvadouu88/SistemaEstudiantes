@@ -24,13 +24,19 @@ public class CursoService {
         this.cursoRepository = cursoRepository;
     }
 
-    public Page<CursoResponseDto> listarTodosPaginado(int page, int size) {
+    public long contarActivos() {
+        return cursoRepository.countByActivoTrue();
+    }
+
+    public Page<CursoResponseDto> listarTodosPaginado(String busqueda, int page, int size) {
         // Ordenamos por ID descendente para ver los más nuevos primero
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
+        String texto = busqueda == null ? "" : busqueda.trim();
 
-        // .map() de Page convierte automáticamente las entidades al DTO sin perder la paginación
-        return cursoRepository.findAll(pageable)
-                .map(this::toResponseDto);
+        if (texto.isEmpty()) {
+            return cursoRepository.findAll(pageable).map(this::toResponseDto);
+        }
+        return cursoRepository.findByCodigoContainingIgnoreCaseOrNombreContainingIgnoreCase(texto, texto, pageable).map(this::toResponseDto);
     }
 
     public List<CursoResponseDto> listarActivos() {
@@ -95,9 +101,6 @@ public class CursoService {
         cursoRepository.deleteById(id);
     }
 
-    public long obtenerTotalCursos() {
-        return cursoRepository.count();
-    }
 
     // Métodos auxiliares privados
     private Curso obtenerPorId(Long id) {

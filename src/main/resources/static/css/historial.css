@@ -1,0 +1,280 @@
+/* ========================================================
+   HISTORIAL ACADÉMICO (historial/historial.html)
+   Usa las variables de main.css
+   ======================================================== */
+.fondo-historial {
+    background-color: #EEF4FB;
+}
+
+.contenedor-historial {
+    max-width: 980px;
+}
+
+.contenedor-historial .encabezado-pagina .btn {
+    white-space: nowrap;
+}
+
+.miga-historial {
+    margin-bottom: 0.35rem !important;
+    font-size: 0.85rem;
+}
+
+.miga-historial a {
+    color: var(--azul-claro);
+    text-decoration: none;
+}
+
+.selector-periodo {
+    max-width: 450px;
+    margin-bottom: 1.25rem;
+}
+
+.selector-periodo .form-select {
+    padding: 0.7rem 1rem;
+    border-color: #475569;
+}
+
+/* Tarjeta blanca */
+.tarjeta-historial {
+    margin-bottom: 1.25rem;
+    background-color: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    box-shadow: var(--sombra-suave);
+}
+
+.tarjeta-historial__titulo {
+    margin: 0;
+    padding: 1.1rem 1.25rem;
+    border-bottom: 1px solid var(--borde);
+    color: #334155;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.resumen-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem 2rem;
+    padding: 1.25rem;
+}
+
+.resumen-grid strong {
+    font-weight: 600;
+}
+
+.ponderado {
+    color: var(--azul-principal);
+    font-size: 1.05rem;
+}
+
+.texto-ayuda {
+    color: var(--texto-suave);
+    font-size: 0.82rem;
+}
+
+.texto-retirados {
+    color: var(--rojo);
+    font-size: 0.82rem;
+}
+
+/* Cursos (acordeón) */
+.lista-cursos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 2rem;
+}
+
+.curso-historial {
+    background-color: var(--blanco);
+    border: 1px solid var(--borde);
+    border-left: 6px solid var(--amarillo);
+    border-radius: 8px;
+    box-shadow: var(--sombra-suave);
+}
+
+.curso-historial--aprobado { border-left-color: var(--verde); }
+.curso-historial--desaprobado { border-left-color: var(--rojo); }
+.curso-historial--retirado { border-left-color: #94A3B8; }
+
+.curso-historial__cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 1rem 1.25rem;
+    border: 0;
+    background: transparent;
+    text-align: left;
+}
+
+.curso-historial__nombre {
+    display: block;
+    color: var(--texto);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.curso-historial__estado {
+    display: block;
+    margin-top: 0.4rem;
+    color: #334155;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+/* Flecha del acordeón */
+.curso-historial__flecha {
+    width: 12px;
+    height: 12px;
+    margin-right: 0.5rem;
+    border-right: 2.5px solid #6D28D9;
+    border-bottom: 2.5px solid #6D28D9;
+    transform: rotate(-135deg);
+    transition: transform 0.2s ease;
+}
+
+.curso-historial__cabecera.collapsed .curso-historial__flecha {
+    transform: rotate(45deg);
+}
+
+.curso-historial__cuerpo {
+    padding: 0.5rem 1.25rem 1.5rem 2.5rem;
+}
+
+.detalle-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #A5B4FC;
+}
+
+.detalle-grid p {
+    margin-bottom: 0.5rem;
+}
+
+.etiqueta-dato {
+    color: #334155;
+    font-weight: 500;
+}
+
+.detalle-horario {
+    display: flex;
+    gap: 1rem;
+}
+
+.detalle-horario ul {
+    margin: 0;
+    padding-left: 1.1rem;
+}
+
+.datos-curso {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid #94A3B8;
+}
+
+.datos-curso strong {
+    font-weight: 500;
+}
+
+.aviso-retiro {
+    margin: 0.75rem 0 0;
+    padding: 0.6rem 0.8rem;
+    border-radius: 6px;
+    background-color: #F1F5F9;
+    color: var(--texto-suave);
+    font-size: 0.88rem;
+}
+
+.subtitulo-curso {
+    margin: 1rem 0 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.lista-evaluaciones {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lista-evaluaciones li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.4rem 0 0.4rem 0.75rem;
+    border-bottom: 1px solid var(--borde);
+}
+
+.lista-evaluaciones li::before {
+    content: "•";
+    margin-right: 0.5rem;
+    color: var(--texto);
+}
+
+.lista-evaluaciones li > span {
+    flex-grow: 1;
+}
+
+.caja-formula {
+    margin: 1.25rem 0 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: 10px;
+    background-color: #EEF4FB;
+}
+
+.caja-promedio {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    border-radius: 10px;
+    background-color: #FDE68A;
+}
+
+.caja-promedio--aprobado { background-color: #BBF7D0; }
+.caja-promedio--desaprobado { background-color: #FECACA; }
+.caja-promedio--retirado { background-color: #E2E8F0; }
+
+.bloque-asistencia {
+    margin-top: 1.25rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid #94A3B8;
+}
+
+.btn-ver-asistencia {
+    padding: 0.6rem 1.75rem;
+    border: 1px solid #6D28D9;
+    border-radius: 4px;
+    background-color: var(--blanco);
+    color: #6D28D9;
+    font-weight: 600;
+}
+
+.btn-ver-asistencia:hover {
+    background-color: #F5F3FF;
+    color: #5B21B6;
+}
+
+.etiqueta-estado--falta {
+    background-color: #FEE2E2;
+    color: var(--rojo);
+    border: 1px solid #FECACA;
+}
+
+@media (max-width: 700px) {
+    .resumen-grid,
+    .detalle-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .curso-historial__cuerpo {
+        padding-left: 1.25rem;
+    }
+}

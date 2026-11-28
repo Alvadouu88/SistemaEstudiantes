@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secciones | Sistema Estudiantes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+</head>
+<body class="con-sidebar">
+<aside th:replace="~{fragments/sidebar :: sidebar('secciones')}"></aside>
+
+<main class="contenedor-principal">
+    <section class="encabezado-pagina">
+        <div>
+            <p class="miga-curso"><a th:href="@{/secciones(periodo=${periodoSeleccionado})}">Secciones</a> / Curso</p>
+            <h1 th:text="${#lists.isEmpty(secciones)} ? 'Secciones' : ${secciones[0].nombreCurso}">Curso</h1>
+            <p>
+                <span class="codigo-curso" th:unless="${#lists.isEmpty(secciones)}" th:text="${secciones[0].codigoCurso}">ISI001</span>
+                Periodo <strong th:unless="${#lists.isEmpty(secciones)}" th:text="${secciones[0].periodo}">2026-2</strong> ·
+                docente a cargo de cada sección y corrección de notas.
+            </p>
+        </div>
+        <a class="btn btn-cancelar" th:href="@{/secciones(periodo=${periodoSeleccionado})}">
+            <i class="bi bi-grid" aria-hidden="true"></i> Todos los cursos
+        </a>
+    </section>
+
+    <div class="alert alert-success alert-dismissible fade show" th:if="${exito}" role="alert">
+        <span th:text="${exito}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+    <div class="alert alert-danger alert-dismissible fade show" th:if="${error}" role="alert">
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+
+    <section class="tarjeta-tabla">
+        <div class="tarjeta-tabla__cabecera">
+            <div>
+                <h2>Secciones del periodo</h2>
+                <p th:text="${#lists.size(secciones)} + ' sección(es)'">0 sección(es)</p>
+            </div>
+            <span class="leyenda-estado">Cada sección tiene un solo docente; el cambio queda registrado con su motivo.</span>
+        </div>
+
+        <div class="table-responsive" th:if="${!#lists.isEmpty(secciones)}">
+            <table class="table align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Sección</th>
+                    <th>Curso</th>
+                    <th>Docente</th>
+                    <th class="text-center">Matriculados</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${secciones}">
+                    <td><span class="codigo-curso" th:text="${item.codigo}">ISI101-A</span></td>
+                    <td>
+                        <div th:text="${item.nombreCurso}">Curso</div>
+                        <small class="text-muted" th:text="${item.codigoCurso}">ISI001</small>
+                    </td>
+                    <td th:text="${item.docente}">Docente</td>
+                    <td class="text-center" th:text="${(item.matriculados ?: 0) + ' / ' + item.cupo}">0 / 30</td>
+                    <td>
+                        <span class="etiqueta-estado"
+                              th:classappend="${item.estado == 'ABIERTA'} ? ' etiqueta-estado--activo' : ' etiqueta-estado--inactivo'"
+                              th:text="${item.estado}">ABIERTA</span>
+                    </td>
+                    <td class="text-end celda-acciones">
+                        <button class="btn btn-sm btn-editar btn-cambiar-docente" type="button"
+                                th:if="${item.estado != 'CANCELADA'}"
+                                th:attr="data-id=${item.id},data-codigo=${item.codigo},data-docente=${item.idDocente}">
+                            Cambiar docente
+                        </button>
+                        <a class="btn btn-sm btn-cancelar" th:href="@{/secciones/{id}/calificaciones(id=${item.id})}">Notas</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="estado-vacio" th:if="${#lists.isEmpty(secciones)}">
+            <strong>No hay secciones en este periodo.</strong>
+        </div>
+    </section>
+</main>
+
+<!-- Modal cambiar docente -->
+<div class="modal fade" id="docenteModal" tabindex="-1" aria-labelledby="tituloDocenteModal" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="formDocente" method="post" th:attr="data-base-url=@{/secciones/}">
+                <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input type="hidden" name="periodo" th:value="${periodoSeleccionado}">
+                <input type="hidden" name="planCurso" th:value="${planCursoSeleccionado}">
+                <div class="modal-header">
+                    <div>
+                        <p class="modal-subtitulo">Sección <span id="codigoSeccionDocente">ISI101-A</span></p>
+                        <h2 class="modal-title fs-5" id="tituloDocenteModal">Cambiar docente</h2>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label" for="docente">Nuevo docente</label>
+                        <select class="form-select" id="docente" name="docente" required>
+                            <option th:each="d : ${docentes}" th:value="${d.id}"
+                                    th:text="${d.apellidos + ', ' + d.nombres + ' (' + d.codigo + ')'}">Docente</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="motivoDocente">Motivo</label>
+                        <textarea class="form-control" id="motivoDocente" name="motivo" rows="3" maxlength="250" required
+                                  placeholder="Ejemplo: licencia del docente titular"></textarea>
+                    </div>
+                    <div class="form-text mt-2">El nuevo docente toma la sección de inmediato. Lo registrado antes conserva a su autor.</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancelar" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-agregar">Cambiar docente</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/secciones.js}"></script>
+</body>
+</html>

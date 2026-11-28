@@ -2,7 +2,6 @@ package com.marcos.sistemaestudiantes.service;
 
 
 
-import com.marcos.sistemaestudiantes.dto.EstudiantePromedioDto;
 import com.marcos.sistemaestudiantes.dto.EstudianteRequestDto;
 import com.marcos.sistemaestudiantes.dto.EstudianteResponseDto;
 import com.marcos.sistemaestudiantes.model.Estudiante;
@@ -28,9 +27,19 @@ public class EstudianteService {
     }
 
     // Nuevo método con paginación
-    public Page<EstudianteResponseDto> listarTodosPaginado(int page, int size) {
+    public long contarActivos() {
+        return estudianteRepository.countByEstado("ACTIVO");
+    }
+
+    public Page<EstudianteResponseDto> listarTodosPaginado(String busqueda, int page, int size) {
+        // Ordenamos por ID descendente para ver los más nuevos primero
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
-        return estudianteRepository.findAll(pageable).map(this::toResponseDto);
+        String texto = busqueda == null ? "" : busqueda.trim();
+
+        if (texto.isEmpty()) {
+            return estudianteRepository.findAll(pageable).map(this::toResponseDto);
+        }
+        return estudianteRepository.buscar(texto, pageable).map(this::toResponseDto);
     }
 
     public EstudianteResponseDto buscarPorId(Long id) {
@@ -133,13 +142,5 @@ public class EstudianteService {
                 entity.getTelefono(),
                 entity.getEstado()
         );
-    }
-
-    public long obtenerTotalEstudiantes() {
-        return estudianteRepository.count();
-    }
-
-    public List<EstudiantePromedioDto> listarPromediosEstudiantes() {
-        return estudianteRepository.obtenerEstudiantesPromedioBajo();
     }
 }

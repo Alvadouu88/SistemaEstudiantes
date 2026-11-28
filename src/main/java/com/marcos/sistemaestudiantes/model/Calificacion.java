@@ -39,4 +39,8 @@ public class Calificacion {
 
     @Column(name = "registrado_en", nullable = false, insertable = false, updatable = false)
     private OffsetDateTime registradoEn;
+
+    // Obligatorio cuando un administrador edita fuera del plazo de 7 días
+    @Column(name = "motivo_cambio", length = 250)
+    private String motivoCambio;
 }
