@@ -37,7 +37,8 @@ public class SecurityConfig {
                 .authenticationProvider(authenticationProvider)
                 .authorizeHttpRequests(auth -> auth
                         // 1. Permisos de Administrador (Gestión total)
-                        .requestMatchers("/cursos/**", "/estudiantes/**", "/docentes/**", "/dashboard/**").hasRole("ADMINISTRADOR")
+                        .requestMatchers("/cursos/**", "/estudiantes/**", "/docentes/**", "/dashboard/**",
+                                "/historial/**", "/matriculas/**").hasRole("ADMINISTRADOR")
 
                         // 2. Permisos Mixtos (Si quieres que el docente solo VEA el listado general de estudiantes/cursos)
                         //.requestMatchers(HttpMethod.GET, "/estudiantes/**", "/cursos/**").hasAnyRole("ADMINISTRADOR", "DOCENTE")

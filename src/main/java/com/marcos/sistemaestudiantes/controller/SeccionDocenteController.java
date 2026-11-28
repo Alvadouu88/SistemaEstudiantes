@@ -8,8 +8,10 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -231,9 +233,9 @@ public class SeccionDocenteController {
         List<Calificacion> calificaciones = calificacionRepository.findByDetalleMatricula_Seccion_Id(idSeccion);
 
         // 4. Mapear notas para la vista HTML usando getNota()
-        java.util.Map<Long, java.util.Map<Long, java.math.BigDecimal>> notasMap = new java.util.HashMap<>();
+        Map<Long, Map<Long, BigDecimal>> notasMap = new HashMap<>();
         for (Calificacion c : calificaciones) {
-            notasMap.computeIfAbsent(c.getDetalleMatricula().getId(), k -> new java.util.HashMap<>())
+            notasMap.computeIfAbsent(c.getDetalleMatricula().getId(), k -> new HashMap<>())
                     .put(c.getEvaluacion().getId(), c.getNota()); // <-- Usamos getNota()
         }
 
@@ -267,7 +269,7 @@ public class SeccionDocenteController {
                 String[] parts = entry.getKey().split("_");
                 Long idDetalle = Long.parseLong(parts[1]);
                 Long idEvaluacion = Long.parseLong(parts[2]);
-                java.math.BigDecimal valorNota = new java.math.BigDecimal(entry.getValue().trim());
+                BigDecimal valorNota = new BigDecimal(entry.getValue().trim());
 
                 Calificacion calificacion = calificacionRepository
                         .findByDetalleMatricula_IdAndEvaluacion_Id(idDetalle, idEvaluacion)

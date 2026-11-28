@@ -135,6 +135,10 @@ public class EstudianteService {
         );
     }
 
+    public long obtenerTotalEstudiantes() {
+        return estudianteRepository.count();
+    }
+
     public List<EstudiantePromedioDto> listarPromediosEstudiantes() {
         return estudianteRepository.obtenerEstudiantesPromedioBajo();
     }

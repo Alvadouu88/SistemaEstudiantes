@@ -1,6 +1,5 @@
 package com.marcos.sistemaestudiantes.repository;
 import com.marcos.sistemaestudiantes.dto.EstudiantePromedioDto;
-import com.marcos.sistemaestudiantes.dto.EstudianteReporteDto;
 import com.marcos.sistemaestudiantes.model.Estudiante;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

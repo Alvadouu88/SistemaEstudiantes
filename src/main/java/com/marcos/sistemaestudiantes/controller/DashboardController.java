@@ -1,35 +1,32 @@
 package com.marcos.sistemaestudiantes.controller;
 
-import com.marcos.sistemaestudiantes.repository.CursoRepository;
-import com.marcos.sistemaestudiantes.repository.DocenteRepository;
-import com.marcos.sistemaestudiantes.repository.EstudianteRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.marcos.sistemaestudiantes.service.CursoService;
+import com.marcos.sistemaestudiantes.service.DocenteService;
+import com.marcos.sistemaestudiantes.service.EstudianteService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-@RequestMapping("/dashboard")
 @Controller
+@RequestMapping("/dashboard")
 public class DashboardController {
-    @Autowired
-    private EstudianteRepository estudiante;
 
-    @Autowired
-    private DocenteRepository docente;
+    private final EstudianteService estudianteService;
+    private final DocenteService docenteService;
+    private final CursoService cursoService;
 
-    @Autowired
-    private CursoRepository cursos;
+    public DashboardController(EstudianteService estudianteService, DocenteService docenteService, CursoService cursoService) {
+        this.estudianteService = estudianteService;
+        this.docenteService = docenteService;
+        this.cursoService = cursoService;
+    }
 
     @GetMapping("/principal")
     public String reporte(Model model) {
-        long totalEstudiantes = estudiante.count();
-        long totalDocentes = docente.count();
-        long totalCursos = cursos.count();
-        model.addAttribute("totalEstudiantes", totalEstudiantes);
-        model.addAttribute("totalDocentes", totalDocentes);
-        model.addAttribute("totalCursos", totalCursos);
+        model.addAttribute("totalEstudiantes", estudianteService.obtenerTotalEstudiantes());
+        model.addAttribute("totalDocentes", docenteService.obtenerTotalDocentes());
+        model.addAttribute("totalCursos", cursoService.obtenerTotalCursos());
         return "dashboards/principal";
     }
 }
-

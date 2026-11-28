@@ -15,6 +15,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
 @Service
+@Transactional(readOnly = true)
 public class CursoService {
 
     private final CursoRepository cursoRepository;
@@ -92,6 +93,10 @@ public class CursoService {
             throw new IllegalArgumentException("El curso con ID " + id + " no existe.");
         }
         cursoRepository.deleteById(id);
+    }
+
+    public long obtenerTotalCursos() {
+        return cursoRepository.count();
     }
 
     // Métodos auxiliares privados

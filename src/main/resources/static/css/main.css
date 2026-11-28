@@ -369,3 +369,45 @@ body {
     background-color: var(--verde);
     border-color: var(--verde);
 }
+
+/* ========================================================
+   MENÚ DE INICIO (Administrador)
+   ======================================================== */
+.menu-inicio {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.25rem;
+}
+
+.tarjeta-modulo {
+    display: block;
+    padding: 1.5rem;
+    background-color: var(--blanco);
+    border: 1px solid var(--borde);
+    border-left: 4px solid var(--azul-claro);
+    border-radius: 8px;
+    box-shadow: var(--sombra-suave);
+    color: var(--texto);
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.tarjeta-modulo:hover {
+    border-left-color: var(--azul-principal);
+    box-shadow: var(--sombra-hover);
+    color: var(--texto);
+    transform: translateY(-2px);
+}
+
+.tarjeta-modulo h2 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--azul-hover);
+    margin: 0 0 0.5rem 0;
+}
+
+.tarjeta-modulo p {
+    margin: 0;
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+}
