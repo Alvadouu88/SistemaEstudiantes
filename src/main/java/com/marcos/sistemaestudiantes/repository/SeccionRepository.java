@@ -16,5 +16,7 @@ public interface SeccionRepository extends JpaRepository<Seccion, Long> {
 
     boolean existsByPlanCurso_IdAndEstadoNot(Long idPlanCurso, String estado);
 
+    boolean existsByPlanCurso_Id(Long idPlanCurso);
+
     long countByPeriodo_Id(Long idPeriodo);
 }

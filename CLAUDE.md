@@ -16,7 +16,8 @@ Todo el código, nombres, mensajes y comentarios van **en español**.
 
 ```
 config/      SecurityConfig, InitialDataConfig (CommandLineRunner que crea el admin)
-controller/  @Controller MVC que devuelven vistas Thymeleaf (no REST)
+controller/  @Controller MVC que devuelven vistas Thymeleaf
+controller/api/  @RestController de la API REST (/api/**) + ApiExceptionHandler
 dto/         <Entidad>RequestDto / <Entidad>ResponseDto (+ DTOs de reporte)
 model/       Entidades JPA
 repository/  Interfaces JpaRepository
@@ -95,6 +96,14 @@ Preferir métodos derivados (`findBySeccion_IdAndEstado`); `@Query` JPQL con `@P
 - Método privado `cargarVistaPaginada(model, dto, id, abrirModal, page, size)` que agrega `pagina`, `<plural>`, `<singular>`, `<singular>Id`, `abrirModal` y devuelve `"cursos/cursos"`.
 - Controller llama al Service, no a repositorios directamente (`SeccionDocenteController` todavía usa repositorios: no es el modelo a seguir).
 
+## API REST (`controller/api/`)
+
+- `@RestController` + `@RequestMapping("/api/<plural>")`, nombre `<Entidad>ApiController`; `@Tag` y `@Operation(summary = "...")` en español (Swagger UI en `/swagger-ui.html`, solo escanea `controller/api`).
+- Reutilizan los mismos services y DTOs `record` que las pantallas; nunca devuelven entidades JPA. Listas paginadas con `PaginaDto.de(page)`.
+- CRUD: `GET` (page, size, q) / `GET /{id}` / `POST` (201 + Location) / `PUT /{id}` / `PATCH /{id}/estado` / `DELETE /{id}` (204). Cuerpos con `@Valid @RequestBody`.
+- Errores en JSON (`ErrorApiDto`) desde `ApiExceptionHandler`: validación → 400 con `errores` por campo; `IllegalArgumentException` "No se encontró…" → 404, "Ya existe…" → 409, resto → 400; errores de la BD vía `MensajeErrorBd`.
+- Seguridad (`apiSecurityFilterChain`, `@Order(1)`): HTTP Basic, sin sesión ni CSRF. `/api/docente/**` → DOCENTE (validar que la sección sea suya, si no `AccessDeniedException` → 403), `/api/yo` → autenticado, el resto de `/api/**` → ADMINISTRADOR.
+
 ## Base de datos y reglas de negocio
 
 - Los cambios de esquema van en un script nuevo `base de datos/migracion_NN_<tema>.sql` (dentro de `BEGIN … COMMIT`), con sus casos en `test_reglas.sql`. No se editan scripts ya aplicados.
@@ -109,13 +118,13 @@ Preferir métodos derivados (`findBySeccion_IdAndEstado`); `@Query` JPQL con `@P
 - Vistas de la BD se mapean como `@Entity @Immutable` de solo lectura (ej. `EvaluacionSeccionVista` → `v_evaluacion_seccion`).
 - Funciones SQL se llaman con `@Query(value = "SELECT fn_…(:p)", nativeQuery = true)` y `@Transactional` en el método del repositorio.
 - Reportes de varias tablas (dashboard) van en un `@Repository` con `JdbcTemplate` y records (`DashboardRepository`), no en entidades.
-- El docente no reprograma directamente: crea una `SolicitudReprogramacion` (clase o evaluación) y el admin la aprueba en `/solicitudes`. El calendario real de clases (horarios + clases movidas) lo calcula `ClaseService`.
+- El docente no reprograma directamente: crea una `SolicitudReprogramacion` (clase o evaluación) desde `/mis-solicitudes` (eligiendo el curso; para una clase solo pide la hora de inicio, el fin se calcula con la duración del horario) y el admin la aprueba en `/solicitudes`. El calendario real de clases (horarios + clases movidas) lo calcula `ClaseService` (`clasesEntre`); el calendario semanal del docente (`/mi-calendario`, 08:00–24:00) lo arma `CalendarioDocenteService`.
 - Reglas actuales: evaluaciones por curso y periodo (solo editables con el periodo `PLANIFICADO`) (`evaluacion_curso`, semana 1–18, sesión 1–2) replicadas en cada sección; horarios inmutables; cupo, cruces y prerrequisitos al matricular; plazo de notas de 7 días (admin con motivo, auditado); promedio sin redondear parciales.
 
 ## Seguridad y roles
 
 - Roles `ADMINISTRADOR` y `DOCENTE` (`hasRole(...)`). Tras login → `/seleccionar-rol` → rol en sesión `rolActivo` → `/inicio` (o `inicio-docente`).
-- Admin: `/cursos/**`, `/estudiantes/**`, `/docentes/**`, `/dashboard/**`, `/historial/**`, `/matriculas/**`, `/malla/**`, `/periodos/**`, `/secciones/**`, `/solicitudes/**` (las evaluaciones están en `/cursos/{id}/evaluaciones` y el historial en `/historial/{idEstudiante}`). Docente: `/mis-secciones/**`, `/mis-solicitudes/**`, `/calificaciones/**`, `/asistencia/**`.
+- Admin: `/cursos/**`, `/estudiantes/**`, `/docentes/**`, `/dashboard/**`, `/historial/**`, `/matriculas/**`, `/malla/**`, `/periodos/**`, `/secciones/**`, `/solicitudes/**` (las evaluaciones están en `/cursos/{id}/evaluaciones` y el historial en `/historial/{idEstudiante}`). Docente: `/mis-secciones/**`, `/mis-solicitudes/**` (Reprogramaciones), `/mi-calendario/**`, `/calificaciones/**`, `/asistencia/**`.
 - **Al crear una ruta nueva, agregarla en `SecurityConfig`.**
 - En rutas de docente validar que la sección pertenezca al docente logueado (`seccion.getDocente().getId().equals(usuario.getDocente().getId())`), si no `redirect:/inicio?error=acceso_denegado`.
 - Formularios POST incluyen el token CSRF:

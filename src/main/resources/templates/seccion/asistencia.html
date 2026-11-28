@@ -19,7 +19,7 @@
             <h1>Control de asistencia</h1>
             <p th:text="'Hoy: ' + ${#temporals.format(fechaHoy, 'dd/MM/yyyy')}">Hoy</p>
         </div>
-        <a class="btn btn-cancelar" th:href="@{/mis-secciones/{id}/reprogramaciones(id=${seccion.id})}">
+        <a class="btn btn-cancelar" th:href="@{/mis-solicitudes(seccion=${seccion.id})}">
             <i class="bi bi-calendar2-week" aria-hidden="true"></i> Solicitar reprogramación
         </a>
     </section>

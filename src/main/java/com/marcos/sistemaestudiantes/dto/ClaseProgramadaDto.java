@@ -1,5 +1,6 @@
 package com.marcos.sistemaestudiantes.dto;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -35,6 +36,11 @@ public record ClaseProgramadaDto(
     // Ej.: "08:00 – 10:00"
     public String getHorarioTexto() {
         return horaInicio.format(HORA) + " – " + horaFin.format(HORA);
+    }
+
+    // Duración de la clase en minutos (una clase reprogramada dura lo mismo)
+    public long getDuracionMinutos() {
+        return Duration.between(horaInicio, horaFin).toMinutes();
     }
 
     public boolean isHoy() {

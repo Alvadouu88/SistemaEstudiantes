@@ -1099,3 +1099,28 @@ body {
     gap: 0.5rem;
     margin-top: 1.5rem;
 }
+
+/* ========================================================
+   ACCIONES DEL ENCABEZADO (varios botones junto al título)
+   ======================================================== */
+.acciones-encabezado {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+@media (max-width: 640px) {
+    .acciones-encabezado {
+        justify-content: stretch;
+    }
+
+    .acciones-encabezado > .btn,
+    .acciones-encabezado > .dropdown {
+        flex: 1 1 auto;
+    }
+
+    .acciones-encabezado > .dropdown > .btn {
+        width: 100%;
+    }
+}

@@ -16,4 +16,11 @@ public interface PlanCursoRepository extends JpaRepository<PlanCurso, Long> {
     List<PlanCurso> findByPlanEstudio_IdOrderByCicloAscCurso_CodigoAsc(Long planId);
 
     List<PlanCurso> findByCurso_IdOrderByPlanEstudio_CodigoAsc(Long cursoId);
+
+    boolean existsByPlanEstudio_IdAndCurso_Id(Long planId, Long cursoId);
+
+    long countByPlanEstudio_Id(Long planId);
+
+    // Cursos que tienen al curso indicado como prerrequisito
+    List<PlanCurso> findByPrerrequisitos_Id(Long idPlanCurso);
 }

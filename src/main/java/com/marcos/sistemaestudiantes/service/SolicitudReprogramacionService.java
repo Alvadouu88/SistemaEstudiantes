@@ -1,5 +1,6 @@
 package com.marcos.sistemaestudiantes.service;
 
+import com.marcos.sistemaestudiantes.dto.EvaluacionSeccionDto;
 import com.marcos.sistemaestudiantes.dto.SolicitudDto;
 import com.marcos.sistemaestudiantes.model.*;
 import com.marcos.sistemaestudiantes.repository.EvaluacionRepository;
@@ -10,12 +11,15 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Solicitudes de reprogramación: el docente solicita, el administrador aprueba o rechaza.
@@ -30,15 +34,31 @@ public class SolicitudReprogramacionService {
     private final SolicitudReprogramacionVistaRepository vistaRepository;
     private final EvaluacionRepository evaluacionRepository;
     private final SeccionHorarioRepository seccionHorarioRepository;
+    private final EvaluacionService evaluacionService;
+    private final CalificacionService calificacionService;
 
     public SolicitudReprogramacionService(SolicitudReprogramacionRepository solicitudRepository,
                                           SolicitudReprogramacionVistaRepository vistaRepository,
                                           EvaluacionRepository evaluacionRepository,
-                                          SeccionHorarioRepository seccionHorarioRepository) {
+                                          SeccionHorarioRepository seccionHorarioRepository,
+                                          EvaluacionService evaluacionService,
+                                          CalificacionService calificacionService) {
         this.solicitudRepository = solicitudRepository;
         this.vistaRepository = vistaRepository;
         this.evaluacionRepository = evaluacionRepository;
         this.seccionHorarioRepository = seccionHorarioRepository;
+        this.evaluacionService = evaluacionService;
+        this.calificacionService = calificacionService;
+    }
+
+    // Evaluaciones de la sección que aún se pueden reprogramar (sin notas registradas)
+    public List<EvaluacionSeccionDto> evaluacionesReprogramables(Long idSeccion) {
+        Set<Long> conNotas = calificacionService.mapaNotas(idSeccion).values().stream()
+                .flatMap(notas -> notas.keySet().stream())
+                .collect(Collectors.toSet());
+        return evaluacionService.listarPorSeccion(idSeccion).stream()
+                .filter(e -> !conNotas.contains(e.id()))
+                .toList();
     }
 
     public long contarPendientes() {
@@ -77,17 +97,22 @@ public class SolicitudReprogramacionService {
                 .build());
     }
 
+    /**
+     * La clase reprogramada dura lo mismo que la original: el docente solo elige
+     * la hora de inicio y la hora de fin se calcula con la duración del horario.
+     */
     @Transactional
     public void solicitarClase(Long idSeccion, Long idHorario, LocalDate fechaOriginal, LocalDate fechaNueva,
-                               LocalTime horaInicio, LocalTime horaFin, String motivo, Usuario usuario) {
+                               LocalTime horaInicio, String motivo, Usuario usuario) {
         SeccionHorario horario = seccionHorarioRepository.findById(idHorario)
                 .filter(h -> h.getSeccion().getId().equals(idSeccion))
                 .orElseThrow(() -> new IllegalArgumentException("El horario no pertenece a la sección."));
 
         obligatoria(horaInicio, "La hora de inicio es obligatoria.");
-        obligatoria(horaFin, "La hora de fin es obligatoria.");
+        Duration duracion = Duration.between(horario.getHoraInicio(), horario.getHoraFin());
+        LocalTime horaFin = horaInicio.plus(duracion);
         if (!horaFin.isAfter(horaInicio)) {
-            throw new IllegalArgumentException("La hora de fin debe ser posterior a la de inicio.");
+            throw new IllegalArgumentException("Con esa hora de inicio la clase terminaría después de la medianoche.");
         }
 
         guardar(SolicitudReprogramacion.builder()

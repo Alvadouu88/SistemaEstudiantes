@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mis solicitudes | Sistema Estudiantes</title>
+    <title>Reprogramaciones | Sistema Estudiantes</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/main.css}">
     <link rel="stylesheet" th:href="@{/css/sidebar.css}">
@@ -15,31 +15,133 @@
 <main class="contenedor-principal">
     <section class="encabezado-pagina">
         <div>
-            <h1>Mis solicitudes</h1>
-            <p>Reprogramaciones de clases y evaluaciones que enviaste a la administración.</p>
+            <h1>Reprogramaciones</h1>
+            <p>Elige el curso y pide mover una clase o una evaluación. La administración aprueba o rechaza la solicitud.</p>
         </div>
     </section>
 
-    <section class="mb-4" th:if="${!#lists.isEmpty(secciones)}">
-        <h2 class="h6 text-muted mb-3">Nueva solicitud para la sección…</h2>
-        <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-cancelar" th:each="s : ${secciones}"
-               th:href="@{/mis-secciones/{id}/reprogramaciones(id=${s.id})}">
-                <i class="bi bi-plus-lg" aria-hidden="true"></i>
-                <span th:text="${s.codigo + ' · ' + s.planCurso.curso.nombre}">ISI101-A</span>
+    <div class="alert alert-success" th:if="${exito}" th:text="${exito}" role="status">Solicitud enviada.</div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}" role="alert">Error.</div>
+
+    <!-- Sin curso elegido: tarjetas de las secciones abiertas del docente -->
+    <th:block th:if="${seccionSeleccionada == null}">
+        <h2 class="h6 text-muted mb-3" th:if="${!#lists.isEmpty(secciones)}">¿De qué curso quieres reprogramar?</h2>
+        <section class="grid-tarjetas mb-4" th:if="${!#lists.isEmpty(secciones)}">
+            <a class="tarjeta-seleccion" th:each="s : ${secciones}" th:href="@{/mis-solicitudes(seccion=${s.id})}">
+                <div class="tarjeta-seleccion__cabecera">
+                    <div>
+                        <span class="codigo-curso" th:text="${s.planCurso.curso.codigo}">ISI001</span>
+                        <h2 class="tarjeta-seleccion__titulo" th:text="${s.planCurso.curso.nombre}">Curso</h2>
+                    </div>
+                    <span class="etiqueta-tipo" th:text="${s.codigo}">ISI101-A</span>
+                </div>
+                <p class="tarjeta-seleccion__subtitulo">
+                    <i class="bi bi-calendar3" aria-hidden="true"></i>
+                    <span th:text="'Periodo ' + ${s.periodo.codigo}">Periodo 2026-2</span>
+                </p>
+            </a>
+        </section>
+        <div class="tarjeta-tabla estado-vacio mb-4" th:if="${#lists.isEmpty(secciones)}">
+            <strong>No tienes secciones abiertas.</strong>
+            <p class="mb-0">Solo se pueden reprogramar clases y evaluaciones de secciones abiertas.</p>
+        </div>
+    </th:block>
+
+    <!-- Curso elegido: cambio de curso y formularios -->
+    <th:block th:if="${seccionSeleccionada != null}">
+        <div class="barra-herramientas">
+            <form class="campo campo--crecer" th:action="@{/mis-solicitudes}" method="get">
+                <label class="form-label mb-0" for="seccion">Curso</label>
+                <select class="form-select" id="seccion" name="seccion" data-enviar-al-cambiar>
+                    <option th:each="s : ${secciones}" th:value="${s.id}" th:selected="${s.id == seccionSeleccionada.id}"
+                            th:text="${s.planCurso.curso.nombre + ' · ' + s.codigo}">Curso · ISI101-A</option>
+                </select>
+            </form>
+            <a class="btn btn-cancelar align-self-end" th:href="@{/mis-solicitudes}">
+                <i class="bi bi-grid" aria-hidden="true"></i> Ver todos los cursos
             </a>
         </div>
-    </section>
+
+        <div class="grid-formularios">
+            <!-- Reprogramar una clase -->
+            <form class="formulario-tarjeta" th:action="@{/mis-solicitudes/clase}" method="post">
+                <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input type="hidden" name="seccion" th:value="${seccionSeleccionada.id}">
+                <h2><i class="bi bi-calendar-event" aria-hidden="true"></i> Una clase</h2>
+                <p>La clase elegida no se dicta en su fecha; se dicta en la nueva fecha, con la misma duración.</p>
+
+                <div class="mb-3">
+                    <label class="form-label" for="clase">Clase a mover</label>
+                    <select class="form-select" id="clase" name="clase" required th:disabled="${#lists.isEmpty(clases)}">
+                        <option value="" th:text="${#lists.isEmpty(clases)} ? 'No hay clases próximas para reprogramar' : 'Selecciona una clase'">Selecciona</option>
+                        <option th:each="c : ${clases}" th:value="${c.clave}"
+                                th:attr="data-inicio=${c.horaInicio},data-duracion=${c.duracionMinutos}"
+                                th:text="${c.fechaTexto + ' · ' + c.horarioTexto}">Lunes 30/11/2026 · 08:00 – 10:00</option>
+                    </select>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-sm-7">
+                        <label class="form-label" for="fechaNuevaClase">Nueva fecha</label>
+                        <input class="form-control" type="date" id="fechaNuevaClase" name="fechaNueva" required
+                               th:attr="min=${hoy},max=${seccionSeleccionada.periodo.fechaFin}">
+                    </div>
+                    <div class="col-12 col-sm-5">
+                        <label class="form-label" for="horaInicio">Hora de inicio</label>
+                        <input class="form-control" type="time" id="horaInicio" name="horaInicio" required>
+                    </div>
+                    <div class="col-12">
+                        <p class="texto-ayuda mb-0" id="horaFinCalculada">Elige la clase para ver hasta qué hora se dicta.</p>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="motivoClase">Motivo</label>
+                    <textarea class="form-control" id="motivoClase" name="motivo" rows="2" maxlength="250" required
+                              placeholder="Ejemplo: participación en congreso académico"></textarea>
+                </div>
+                <button type="submit" class="btn btn-agregar w-100" th:disabled="${#lists.isEmpty(clases)}">Enviar solicitud</button>
+            </form>
+
+            <!-- Reprogramar una evaluación -->
+            <form class="formulario-tarjeta" th:action="@{/mis-solicitudes/evaluacion}" method="post">
+                <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input type="hidden" name="seccion" th:value="${seccionSeleccionada.id}">
+                <h2><i class="bi bi-journal-text" aria-hidden="true"></i> Una evaluación</h2>
+                <p>Solo evaluaciones sin notas registradas. Al aprobarse, el plazo de notas se cuenta desde la nueva fecha.</p>
+
+                <div class="mb-3">
+                    <label class="form-label" for="evaluacion">Evaluación</label>
+                    <select class="form-select" id="evaluacion" name="evaluacion" required th:disabled="${#lists.isEmpty(evaluaciones)}">
+                        <option value="" th:text="${#lists.isEmpty(evaluaciones)} ? 'No hay evaluaciones sin notas' : 'Selecciona una evaluación'">Selecciona</option>
+                        <option th:each="e : ${evaluaciones}" th:value="${e.id}" th:selected="${e.id == evaluacionSeleccionada}"
+                                th:text="${e.codigo + ' · ' + e.nombre + (e.fechaEfectiva != null ? ' (' + #temporals.format(e.fechaEfectiva, 'dd/MM/yyyy') + ')' : '')}">PC1</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="fechaNuevaEvaluacion">Nueva fecha</label>
+                    <input class="form-control" type="date" id="fechaNuevaEvaluacion" name="fechaNueva" required
+                           th:attr="min=${hoy},max=${seccionSeleccionada.periodo.fechaFin}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="motivoEvaluacion">Motivo</label>
+                    <textarea class="form-control" id="motivoEvaluacion" name="motivo" rows="2" maxlength="250" required
+                              placeholder="Ejemplo: feriado nacional"></textarea>
+                </div>
+                <button type="submit" class="btn btn-agregar w-100" th:disabled="${#lists.isEmpty(evaluaciones)}">Enviar solicitud</button>
+            </form>
+        </div>
+    </th:block>
 
     <section class="tarjeta-tabla">
         <div class="tarjeta-tabla__cabecera">
             <div>
-                <h2>Historial</h2>
+                <h2>Mis solicitudes</h2>
                 <p th:text="${#lists.size(solicitudes)} + ' solicitud(es)'">0</p>
             </div>
         </div>
         <div th:replace="~{fragments/solicitudes :: tabla(${solicitudes}, true)}"></div>
     </section>
 </main>
+
+<script th:src="@{/js/reprogramaciones-docente.js}"></script>
 </body>
 </html>

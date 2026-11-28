@@ -79,6 +79,28 @@ public class SeccionService {
                 .toList();
     }
 
+    // Secciones de un docente que se dictan o se dictaron (sin borradores ni canceladas), por código
+    public List<Seccion> listarDelDocente(Long idDocente) {
+        return seccionRepository.findByDocenteId(idDocente).stream()
+                .filter(s -> "ABIERTA".equals(s.getEstado()) || "CERRADA".equals(s.getEstado()))
+                .sorted(Comparator.comparing(Seccion::getCodigo))
+                .toList();
+    }
+
+    // Secciones del docente como resumen (API REST)
+    public List<SeccionResumenDto> listarResumenDelDocente(Long idDocente) {
+        return listarDelDocente(idDocente).stream()
+                .map(this::toResumenDto)
+                .toList();
+    }
+
+    // Secciones abiertas del docente (en las que puede pedir reprogramaciones)
+    public List<Seccion> listarAbiertasDelDocente(Long idDocente) {
+        return listarDelDocente(idDocente).stream()
+                .filter(s -> "ABIERTA".equals(s.getEstado()))
+                .toList();
+    }
+
     public Seccion obtenerPorId(Long id) {
         return seccionRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("No se encontró la sección con ID: " + id));

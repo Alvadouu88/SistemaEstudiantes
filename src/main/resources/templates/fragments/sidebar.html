@@ -84,7 +84,8 @@
 <!--
     Sidebar del docente (mismo diseño que el del administrador).
     Uso: <aside th:replace="~{fragments/sidebar :: sidebarDocente('asistencia', ${seccion})}"></aside>
-    Con una sección muestra su menú (resumen, alumnos, asistencia, evaluaciones, calificaciones y reprogramaciones).
+    Con una sección muestra su menú (resumen, alumnos, asistencia, evaluaciones y calificaciones).
+    Calendario y Reprogramaciones son generales (no dependen de una sección).
 -->
 <aside class="sidebar-admin" th:fragment="sidebarDocente(activo, seccion)">
     <script>
@@ -107,8 +108,11 @@
         <a th:href="@{/inicio}" th:classappend="${activo == 'inicio'} ? 'activo'" title="Mis secciones">
             <i class="bi bi-grid" aria-hidden="true"></i><span>Mis secciones</span>
         </a>
-        <a th:href="@{/mis-solicitudes}" th:classappend="${activo == 'solicitudes'} ? 'activo'" title="Mis solicitudes">
-            <i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>Mis solicitudes</span>
+        <a th:href="@{/mi-calendario}" th:classappend="${activo == 'calendario'} ? 'activo'" title="Calendario">
+            <i class="bi bi-calendar-week" aria-hidden="true"></i><span>Calendario</span>
+        </a>
+        <a th:href="@{/mis-solicitudes}" th:classappend="${activo == 'solicitudes'} ? 'activo'" title="Reprogramaciones">
+            <i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>Reprogramaciones</span>
         </a>
 
         <th:block th:if="${seccion != null}">
@@ -128,9 +132,6 @@
             </a>
             <a th:href="@{/mis-secciones/{id}/calificaciones(id=${seccion.id})}" th:classappend="${activo == 'calificaciones'} ? 'activo'" title="Calificaciones">
                 <i class="bi bi-pencil-square" aria-hidden="true"></i><span>Calificaciones</span>
-            </a>
-            <a th:href="@{/mis-secciones/{id}/reprogramaciones(id=${seccion.id})}" th:classappend="${activo == 'reprogramaciones'} ? 'activo'" title="Reprogramaciones">
-                <i class="bi bi-calendar2-week" aria-hidden="true"></i><span>Reprogramaciones</span>
             </a>
         </th:block>
     </nav>

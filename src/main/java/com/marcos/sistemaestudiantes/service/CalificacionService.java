@@ -1,6 +1,7 @@
 package com.marcos.sistemaestudiantes.service;
 
 import com.marcos.sistemaestudiantes.dto.AuditoriaNotaDto;
+import com.marcos.sistemaestudiantes.dto.NotasAlumnoDto;
 import com.marcos.sistemaestudiantes.model.Calificacion;
 import com.marcos.sistemaestudiantes.model.CalificacionAuditoria;
 import com.marcos.sistemaestudiantes.model.DetalleMatricula;
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.ZoneId;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,6 +52,19 @@ public class CalificacionService {
 
     public List<DetalleMatricula> listarAlumnos(Long idSeccion) {
         return detalleMatriculaRepository.findBySeccion_IdAndEstado(idSeccion, "INSCRITO");
+    }
+
+    // Alumnos inscritos con sus notas, ordenados por apellidos (API REST)
+    public List<NotasAlumnoDto> listarNotasPorAlumno(Long idSeccion) {
+        Map<Long, Map<Long, BigDecimal>> notas = mapaNotas(idSeccion);
+        return listarAlumnos(idSeccion).stream()
+                .map(d -> {
+                    Estudiante e = d.getMatricula().getEstudiantePlan().getEstudiante();
+                    return new NotasAlumnoDto(d.getId(), e.getCodigo(), e.getApellidos() + ", " + e.getNombres(),
+                            notas.getOrDefault(d.getId(), Map.of()));
+                })
+                .sorted(Comparator.comparing(NotasAlumnoDto::alumno))
+                .toList();
     }
 
     // idDetalle -> (idEvaluacion -> nota)

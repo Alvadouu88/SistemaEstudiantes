@@ -1,10 +1,14 @@
 package com.marcos.sistemaestudiantes.service;
 
+import com.marcos.sistemaestudiantes.dto.CursoResponseDto;
+import com.marcos.sistemaestudiantes.dto.PlanCursoNuevoRequestDto;
 import com.marcos.sistemaestudiantes.dto.PlanCursoRequestDto;
 import com.marcos.sistemaestudiantes.dto.PlanCursoResponseDto;
 import com.marcos.sistemaestudiantes.dto.PlanResumenDto;
+import com.marcos.sistemaestudiantes.model.Curso;
 import com.marcos.sistemaestudiantes.model.PlanCurso;
 import com.marcos.sistemaestudiantes.model.PlanEstudio;
+import com.marcos.sistemaestudiantes.repository.CursoRepository;
 import com.marcos.sistemaestudiantes.repository.EvaluacionCursoRepository;
 import com.marcos.sistemaestudiantes.repository.PlanCursoRepository;
 import com.marcos.sistemaestudiantes.repository.PlanEstudioRepository;
@@ -17,10 +21,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
- * Malla curricular: créditos, horas y sesiones de cada curso del plan
- * y sus prerrequisitos.
+ * Malla curricular: estado del plan, cursos que lo forman (con sus créditos,
+ * horas y sesiones) y sus prerrequisitos.
  */
 @Service
 @Transactional(readOnly = true)
@@ -30,15 +37,20 @@ public class MallaService {
     private final PlanCursoRepository planCursoRepository;
     private final SeccionRepository seccionRepository;
     private final EvaluacionCursoRepository evaluacionCursoRepository;
+    private final CursoRepository cursoRepository;
+
+    private static final Set<String> ESTADOS_PLAN = Set.of("BORRADOR", "VIGENTE", "INACTIVO");
 
     public MallaService(PlanEstudioRepository planEstudioRepository,
                         PlanCursoRepository planCursoRepository,
                         SeccionRepository seccionRepository,
-                        EvaluacionCursoRepository evaluacionCursoRepository) {
+                        EvaluacionCursoRepository evaluacionCursoRepository,
+                        CursoRepository cursoRepository) {
         this.planEstudioRepository = planEstudioRepository;
         this.planCursoRepository = planCursoRepository;
         this.seccionRepository = seccionRepository;
         this.evaluacionCursoRepository = evaluacionCursoRepository;
+        this.cursoRepository = cursoRepository;
     }
 
     public List<PlanEstudio> listarPlanes() {
@@ -80,6 +92,98 @@ public class MallaService {
         return planCursoRepository.findByCurso_IdOrderByPlanEstudio_CodigoAsc(idCurso).stream()
                 .map(this::toResponseDto)
                 .toList();
+    }
+
+    // Cursos activos del catálogo que todavía no están en el plan (para "Agregar curso")
+    public List<CursoResponseDto> listarCursosDisponibles(Long idPlan) {
+        Set<Long> enPlan = planCursoRepository.findByPlanEstudioId(idPlan).stream()
+                .map(pc -> pc.getCurso().getId())
+                .collect(Collectors.toSet());
+
+        return cursoRepository.findByActivoTrue().stream()
+                .filter(c -> !enPlan.contains(c.getId()))
+                .sorted(Comparator.comparing(Curso::getCodigo))
+                .map(c -> new CursoResponseDto(c.getId(), c.getCodigo(), c.getNombre(), c.getTipo(), c.getActivo()))
+                .toList();
+    }
+
+    @Transactional
+    public void cambiarEstadoPlan(Long idPlan, String estado) {
+        PlanEstudio plan = obtenerPlan(idPlan);
+        String estadoNuevo = estado == null ? "" : estado.trim().toUpperCase(Locale.ROOT);
+
+        if (!ESTADOS_PLAN.contains(estadoNuevo)) {
+            throw new IllegalArgumentException("El estado debe ser BORRADOR, VIGENTE o INACTIVO.");
+        }
+        if (estadoNuevo.equals(plan.getEstado())) {
+            throw new IllegalArgumentException("El plan ya se encuentra en ese estado.");
+        }
+        if ("VIGENTE".equals(estadoNuevo) && planCursoRepository.countByPlanEstudio_Id(idPlan) == 0) {
+            throw new IllegalArgumentException("Agrega al menos un curso antes de poner el plan como vigente.");
+        }
+
+        plan.setEstado(estadoNuevo);
+        try {
+            planEstudioRepository.saveAndFlush(plan);
+        } catch (DataAccessException e) {
+            throw MensajeErrorBd.comoExcepcion(e);
+        }
+    }
+
+    @Transactional
+    public void agregarCurso(Long idPlan, PlanCursoNuevoRequestDto dto) {
+        PlanEstudio plan = obtenerPlan(idPlan);
+        Curso curso = cursoRepository.findById(dto.idCurso())
+                .orElseThrow(() -> new IllegalArgumentException("No se encontró el curso con ID: " + dto.idCurso()));
+
+        if (!Boolean.TRUE.equals(curso.getActivo())) {
+            throw new IllegalArgumentException("El curso " + curso.getCodigo() + " está inactivo.");
+        }
+        if (planCursoRepository.existsByPlanEstudio_IdAndCurso_Id(idPlan, curso.getId())) {
+            throw new IllegalArgumentException("El curso " + curso.getCodigo() + " ya forma parte de la malla.");
+        }
+        if (dto.ciclo() > plan.getCantidadCiclos()) {
+            throw new IllegalArgumentException("El plan solo tiene " + plan.getCantidadCiclos() + " ciclos.");
+        }
+
+        guardar(PlanCurso.builder()
+                .planEstudio(plan)
+                .curso(curso)
+                .ciclo(dto.ciclo())
+                .creditos(dto.creditos())
+                .horasSemanales(dto.horasSemanales())
+                .cantidadSesiones(dto.cantidadSesiones())
+                .build());
+    }
+
+    // Quita el curso de la malla (solo si nunca tuvo secciones); borra sus prerrequisitos y su esquema de evaluaciones
+    @Transactional
+    public String quitarCurso(Long idPlanCurso) {
+        PlanCurso planCurso = obtenerPorId(idPlanCurso);
+        String codigo = planCurso.getCurso().getCodigo();
+
+        if (seccionRepository.existsByPlanCurso_Id(idPlanCurso)) {
+            throw new IllegalArgumentException("El curso " + codigo + " ya tiene secciones: no se puede quitar de la malla.");
+        }
+
+        List<PlanCurso> dependientes = planCursoRepository.findByPrerrequisitos_Id(idPlanCurso);
+        if (!dependientes.isEmpty()) {
+            String cursos = dependientes.stream()
+                    .map(pc -> pc.getCurso().getCodigo())
+                    .sorted()
+                    .collect(Collectors.joining(", "));
+            throw new IllegalArgumentException("El curso " + codigo + " es prerrequisito de " + cursos + ": quita primero ese prerrequisito.");
+        }
+
+        try {
+            evaluacionCursoRepository.deleteAll(evaluacionCursoRepository.findByPlanCurso_Id(idPlanCurso));
+            planCurso.getPrerrequisitos().clear();
+            planCursoRepository.delete(planCurso);
+            planCursoRepository.flush();
+        } catch (DataAccessException e) {
+            throw MensajeErrorBd.comoExcepcion(e);
+        }
+        return codigo;
     }
 
     @Transactional

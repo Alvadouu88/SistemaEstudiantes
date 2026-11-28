@@ -43,14 +43,28 @@ public class ClaseService {
      * No incluye las que ya terminaron hoy.
      */
     public List<ClaseProgramadaDto> clasesProximas(Long idSeccion, int dias) {
+        LocalDate hoy = LocalDate.now();
+        LocalDateTime ahora = LocalDateTime.now();
+
+        return clasesEntre(idSeccion, hoy, hoy.plusDays(dias)).stream()
+                .filter(c -> c.fecha().atTime(c.horaFin()).isAfter(ahora))
+                .toList();
+    }
+
+    /**
+     * Todas las clases de la sección entre dos fechas (incluidas), recortadas al periodo:
+     * horarios semanales sin las clases movidas, más las clases reprogramadas en su nueva fecha.
+     */
+    public List<ClaseProgramadaDto> clasesEntre(Long idSeccion, LocalDate desdeFecha, LocalDate hastaFecha) {
         Seccion seccion = seccionRepository.findById(idSeccion)
                 .orElseThrow(() -> new IllegalArgumentException("Sección no encontrada"));
         PeriodoAcademico periodo = seccion.getPeriodo();
 
-        LocalDate hoy = LocalDate.now();
-        LocalDate desde = hoy.isBefore(periodo.getFechaInicio()) ? periodo.getFechaInicio() : hoy;
-        LocalDate hasta = hoy.plusDays(dias).isAfter(periodo.getFechaFin()) ? periodo.getFechaFin() : hoy.plusDays(dias);
-        LocalDateTime ahora = LocalDateTime.now();
+        LocalDate desde = desdeFecha.isBefore(periodo.getFechaInicio()) ? periodo.getFechaInicio() : desdeFecha;
+        LocalDate hasta = hastaFecha.isAfter(periodo.getFechaFin()) ? periodo.getFechaFin() : hastaFecha;
+        if (desde.isAfter(hasta)) {
+            return List.of();
+        }
 
         List<SeccionHorario> horarios = seccionHorarioRepository.findBySeccionId(idSeccion);
         List<SolicitudReprogramacion> movidas = solicitudRepository
@@ -81,7 +95,6 @@ public class ClaseService {
         }
 
         return clases.stream()
-                .filter(c -> c.fecha().atTime(c.horaFin()).isAfter(ahora))
                 .sorted(Comparator.comparing(ClaseProgramadaDto::fecha).thenComparing(ClaseProgramadaDto::horaInicio))
                 .toList();
     }

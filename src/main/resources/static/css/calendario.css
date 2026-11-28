@@ -1,0 +1,325 @@
+/* ========================================================
+   CALENDARIO SEMANAL DEL DOCENTE
+   Se carga después de main.css, sidebar.css y docente.css.
+   Cada tarjeta recibe --inicio (minutos desde las 08:00) y --duracion (minutos).
+   ======================================================== */
+
+.calendario {
+    --alto-hora: 64px;
+    --horas: 16;            /* 08:00 a 24:00 */
+    --ancho-horas: 64px;
+    overflow: hidden;
+    background-color: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    box-shadow: var(--sombra-suave);
+}
+
+/* Navegación de semanas */
+.navegacion-semana {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.navegacion-semana .btn {
+    min-width: 44px;
+}
+
+/* Leyenda de colores */
+.leyenda-calendario {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    margin-bottom: 1rem;
+    color: var(--texto-suave);
+    font-size: 0.88rem;
+}
+
+.leyenda-calendario__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.leyenda-calendario__color {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    background-color: #DBEAFE;
+    border-left: 4px solid var(--azul-claro);
+}
+
+.leyenda-calendario__item--evaluacion .leyenda-calendario__color {
+    background-color: #FEF2F2;
+    border-left-color: var(--rojo);
+}
+
+.leyenda-calendario__item--reprogramada .leyenda-calendario__color {
+    background-color: #FFFBEB;
+    border-left-color: var(--amarillo);
+}
+
+/* Cabecera con los días */
+.calendario__cabecera,
+.calendario__cuerpo {
+    display: grid;
+    grid-template-columns: var(--ancho-horas) repeat(var(--dias), minmax(0, 1fr));
+}
+
+.calendario__cabecera {
+    border-bottom: 1px solid var(--borde);
+    background-color: var(--fondo);
+}
+
+.calendario__dia-cabecera {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.75rem 0.4rem;
+    border-left: 1px solid var(--borde);
+    text-align: center;
+}
+
+.calendario__dia-nombre {
+    color: var(--texto);
+    font-weight: 700;
+}
+
+.calendario__dia-fecha {
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+}
+
+.calendario__dia-cabecera--hoy {
+    background-color: #EFF6FF;
+}
+
+.calendario__dia-cabecera--hoy .calendario__dia-nombre,
+.calendario__dia-cabecera--hoy .calendario__dia-fecha {
+    color: var(--azul-principal);
+}
+
+/* Cuerpo: columna de horas + columnas de días */
+.calendario__horas {
+    display: grid;
+    grid-template-rows: repeat(var(--horas), var(--alto-hora));
+}
+
+.calendario__horas span {
+    padding: 0.2rem 0.5rem 0 0;
+    color: var(--texto-suave);
+    font-size: 0.75rem;
+    text-align: right;
+    transform: translateY(-0.6rem);
+}
+
+.calendario__horas span:first-child {
+    transform: none;
+}
+
+.calendario__dia {
+    position: relative;
+    height: calc(var(--horas) * var(--alto-hora));
+    border-left: 1px solid var(--borde);
+    /* Una línea por hora y una punteada a la media hora */
+    background-image:
+        linear-gradient(to bottom, var(--borde) 1px, transparent 1px),
+        linear-gradient(to bottom, #F1F5F9 1px, transparent 1px);
+    background-size: 100% var(--alto-hora), 100% calc(var(--alto-hora) / 2);
+}
+
+.calendario__dia--hoy {
+    background-color: #F8FBFF;
+}
+
+.calendario__dia-titulo,
+.calendario__sin-clases,
+.evaluacion-sin-clase--movil {
+    display: none;
+}
+
+/* Tarjeta de una clase */
+.clase-calendario {
+    position: absolute;
+    top: calc(var(--inicio) * var(--alto-hora) / 60 + 2px);
+    left: 4px;
+    right: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    height: calc(var(--duracion) * var(--alto-hora) / 60 - 4px);
+    padding: 0.4rem 0.55rem;
+    overflow: hidden;
+    background-color: #DBEAFE;
+    border-left: 4px solid var(--azul-claro);
+    border-radius: 8px;
+    color: var(--texto);
+    font-size: 0.78rem;
+    line-height: 1.25;
+    text-decoration: none;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.clase-calendario:hover,
+.clase-calendario:focus-visible {
+    z-index: 2;
+    box-shadow: var(--sombra-hover);
+    color: var(--texto);
+    transform: translateY(-1px);
+}
+
+.clase-calendario__hora {
+    color: var(--azul-principal);
+    font-weight: 600;
+}
+
+.clase-calendario__curso {
+    font-size: 0.85rem;
+}
+
+.clase-calendario__detalle {
+    color: var(--texto-suave);
+}
+
+.clase-calendario__etiqueta {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 0.3rem;
+    max-width: 100%;
+    margin-top: 0.15rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.clase-calendario__etiqueta span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Clase con evaluación: resaltada en rojo */
+.clase-calendario--evaluacion {
+    background-color: #FEF2F2;
+    border-left-color: var(--rojo);
+    box-shadow: inset 0 0 0 1px #FECACA;
+}
+
+.clase-calendario--evaluacion .clase-calendario__hora {
+    color: var(--rojo);
+}
+
+.clase-calendario__etiqueta--evaluacion {
+    background-color: var(--rojo);
+    color: var(--blanco);
+}
+
+/* Clase reprogramada: resaltada en amarillo */
+.clase-calendario--reprogramada {
+    background-color: #FFFBEB;
+    border-left-color: var(--amarillo);
+    box-shadow: inset 0 0 0 1px #FDE68A;
+}
+
+.clase-calendario--reprogramada .clase-calendario__hora {
+    color: #B45309;
+}
+
+.clase-calendario__etiqueta--reprogramada {
+    background-color: var(--amarillo);
+    color: var(--texto);
+}
+
+/* Evaluación en un día sin clase de esa sección */
+.evaluacion-sin-clase {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    max-width: 100%;
+    margin-top: 0.3rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background-color: #FEF2F2;
+    color: var(--rojo);
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.evaluacion-sin-clase span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Móvil / tablet: los días se apilan como lista */
+@media (max-width: 900px) {
+    .calendario__cabecera,
+    .calendario__horas {
+        display: none;
+    }
+
+    .calendario__cuerpo {
+        display: block;
+    }
+
+    .calendario__dia {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        height: auto;
+        padding: 0.9rem 1rem;
+        border-left: none;
+        border-bottom: 1px solid var(--borde);
+        background-image: none;
+    }
+
+    .calendario__dia:last-child {
+        border-bottom: none;
+    }
+
+    .calendario__dia-titulo {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+        color: var(--texto);
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    .calendario__dia-titulo span + span {
+        color: var(--texto-suave);
+        font-weight: 500;
+    }
+
+    .calendario__hoy {
+        padding: 0.05rem 0.5rem;
+        border-radius: 999px;
+        background-color: #DBEAFE;
+        color: var(--azul-principal) !important;
+        font-size: 0.75rem;
+        font-weight: 700 !important;
+    }
+
+    .calendario__sin-clases {
+        display: block;
+        margin: 0;
+        color: var(--texto-suave);
+        font-size: 0.88rem;
+    }
+
+    .evaluacion-sin-clase--movil {
+        display: inline-flex;
+        align-self: flex-start;
+        margin: 0;
+    }
+
+    .clase-calendario {
+        position: static;
+        height: auto;
+        font-size: 0.88rem;
+    }
+}

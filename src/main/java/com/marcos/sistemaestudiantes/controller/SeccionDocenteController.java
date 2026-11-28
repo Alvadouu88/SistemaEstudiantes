@@ -1,12 +1,10 @@
 package com.marcos.sistemaestudiantes.controller;
 
 import com.marcos.sistemaestudiantes.dto.ClaseProgramadaDto;
-import com.marcos.sistemaestudiantes.dto.EvaluacionSeccionDto;
 import com.marcos.sistemaestudiantes.model.*;
 import com.marcos.sistemaestudiantes.repository.*;
 import com.marcos.sistemaestudiantes.service.*;
 import org.springframework.dao.DataAccessException;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,12 +13,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/mis-secciones")
@@ -36,7 +31,6 @@ public class SeccionDocenteController {
     private final CalificacionService calificacionService;
     private final EvaluacionService evaluacionService;
     private final ClaseService claseService;
-    private final SolicitudReprogramacionService solicitudService;
 
     public SeccionDocenteController(SeccionRepository seccionRepository,
                                     UsuarioRepository usuarioRepository,
@@ -45,8 +39,7 @@ public class SeccionDocenteController {
                                     AsistenciaRepository asistenciaRepository,
                                     CalificacionService calificacionService,
                                     EvaluacionService evaluacionService,
-                                    ClaseService claseService,
-                                    SolicitudReprogramacionService solicitudService) {
+                                    ClaseService claseService) {
         this.seccionRepository = seccionRepository;
         this.usuarioRepository = usuarioRepository;
         this.detalleMatriculaRepository = detalleMatriculaRepository;
@@ -55,7 +48,6 @@ public class SeccionDocenteController {
         this.calificacionService = calificacionService;
         this.evaluacionService = evaluacionService;
         this.claseService = claseService;
-        this.solicitudService = solicitudService;
     }
 
     // ==========================================
@@ -284,90 +276,11 @@ public class SeccionDocenteController {
     }
 
     // ==========================================
-    // 10. SOLICITUDES DE REPROGRAMACIÓN (clase o evaluación)
+    // 10. REPROGRAMACIONES: ahora están en el sidebar (/mis-solicitudes)
     // ==========================================
     @GetMapping("/{id}/reprogramaciones")
-    public String verReprogramaciones(
-            @PathVariable("id") Long idSeccion,
-            @RequestParam(name = "evaluacion", required = false) Long idEvaluacionSeleccionada,
-            Authentication authentication,
-            Model model) {
-        Seccion seccion = seccionDelDocente(idSeccion, usuarioActual(authentication));
-        if (seccion == null) {
-            return ACCESO_DENEGADO;
-        }
-
-        // Evaluaciones sin notas (con notas ya no se pueden reprogramar)
-        Set<Long> conNotas = calificacionService.mapaNotas(idSeccion).values().stream()
-                .flatMap(notas -> notas.keySet().stream())
-                .collect(Collectors.toSet());
-        List<EvaluacionSeccionDto> evaluaciones = evaluacionService.listarPorSeccion(idSeccion).stream()
-                .filter(e -> !conNotas.contains(e.id()))
-                .toList();
-
-        model.addAttribute("seccion", seccion);
-        model.addAttribute("clases", claseService.clasesReprogramables(idSeccion));
-        model.addAttribute("evaluaciones", evaluaciones);
-        model.addAttribute("evaluacionSeleccionada", idEvaluacionSeleccionada);
-        model.addAttribute("solicitudes", solicitudService.listarPorSeccion(idSeccion));
-        model.addAttribute("hoy", LocalDate.now());
-
-        return "seccion/reprogramaciones";
-    }
-
-    @PostMapping("/{id}/reprogramaciones/clase")
-    public String solicitarReprogramacionClase(
-            @PathVariable("id") Long idSeccion,
-            @RequestParam(name = "clase", required = false) String clave,
-            @RequestParam(name = "fechaNueva", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaNueva,
-            @RequestParam(name = "horaInicio", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime horaInicio,
-            @RequestParam(name = "horaFin", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime horaFin,
-            @RequestParam(name = "motivo", required = false) String motivo,
-            Authentication authentication,
-            RedirectAttributes redirectAttributes) {
-        Usuario usuario = usuarioActual(authentication);
-        if (seccionDelDocente(idSeccion, usuario) == null) {
-            return ACCESO_DENEGADO;
-        }
-
-        try {
-            // La clase llega como "idHorario|fecha"
-            if (clave == null || !clave.contains("|")) {
-                throw new IllegalArgumentException("Selecciona la clase que quieres reprogramar.");
-            }
-            String[] partes = clave.split("\\|");
-            solicitudService.solicitarClase(idSeccion, Long.parseLong(partes[0]), LocalDate.parse(partes[1]),
-                    fechaNueva, horaInicio, horaFin, motivo, usuario);
-            redirectAttributes.addFlashAttribute("exito", "Solicitud enviada. La administración la revisará.");
-        } catch (IllegalArgumentException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
-        }
-        return "redirect:/mis-secciones/" + idSeccion + "/reprogramaciones";
-    }
-
-    @PostMapping("/{id}/reprogramaciones/evaluacion")
-    public String solicitarReprogramacionEvaluacion(
-            @PathVariable("id") Long idSeccion,
-            @RequestParam(name = "evaluacion", required = false) Long idEvaluacion,
-            @RequestParam(name = "fechaNueva", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaNueva,
-            @RequestParam(name = "motivo", required = false) String motivo,
-            Authentication authentication,
-            RedirectAttributes redirectAttributes) {
-        Usuario usuario = usuarioActual(authentication);
-        if (seccionDelDocente(idSeccion, usuario) == null) {
-            return ACCESO_DENEGADO;
-        }
-
-        try {
-            if (idEvaluacion == null) {
-                throw new IllegalArgumentException("Selecciona la evaluación que quieres reprogramar.");
-            }
-            solicitudService.solicitarEvaluacion(idSeccion, idEvaluacion, fechaNueva, motivo, usuario);
-            redirectAttributes.addFlashAttribute("exito", "Solicitud enviada. La administración la revisará.");
-        } catch (IllegalArgumentException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
-        }
-        return "redirect:/mis-secciones/" + idSeccion + "/reprogramaciones";
+    public String verReprogramaciones(@PathVariable("id") Long idSeccion) {
+        return "redirect:/mis-solicitudes?seccion=" + idSeccion;
     }
 
     // Métodos auxiliares privados

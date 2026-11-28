@@ -17,9 +17,39 @@
             <p class="miga-curso"><a th:href="@{/malla}">Malla curricular</a> / Plan</p>
             <h1 th:text="${plan.nombre}">Plan de estudios</h1>
             <p><span class="codigo-curso" th:text="${plan.codigo}">ISI-2026</span>
+               <span class="etiqueta-estado"
+                     th:classappend="${plan.estado == 'VIGENTE'} ? ' etiqueta-estado--activo' : (${plan.estado == 'BORRADOR'} ? ' etiqueta-estado--planificado' : ' etiqueta-estado--inactivo')"
+                     th:text="${plan.estado == 'VIGENTE'} ? 'Vigente' : (${plan.estado == 'BORRADOR'} ? 'Borrador' : 'Inactivo')">Borrador</span>
                Créditos, horas y sesiones de cada curso, y sus prerrequisitos.</p>
         </div>
-        <a class="btn btn-cancelar" th:href="@{/malla}"><i class="bi bi-grid" aria-hidden="true"></i> Todas las mallas</a>
+        <div class="acciones-encabezado">
+            <a class="btn btn-cancelar" th:href="@{/malla}"><i class="bi bi-grid" aria-hidden="true"></i> Todas las mallas</a>
+            <div class="dropdown">
+                <button class="btn btn-cancelar" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-toggles" aria-hidden="true"></i> Cambiar estado
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end menu-acciones">
+                    <li th:if="${plan.estado != 'VIGENTE'}">
+                        <button class="dropdown-item btn-estado-plan" type="button" data-estado="VIGENTE" data-texto="vigente">
+                            <i class="bi bi-check-circle" aria-hidden="true"></i>Marcar como vigente
+                        </button>
+                    </li>
+                    <li th:if="${plan.estado != 'BORRADOR'}">
+                        <button class="dropdown-item btn-estado-plan" type="button" data-estado="BORRADOR" data-texto="borrador">
+                            <i class="bi bi-pencil" aria-hidden="true"></i>Volver a borrador
+                        </button>
+                    </li>
+                    <li th:if="${plan.estado != 'INACTIVO'}">
+                        <button class="dropdown-item btn-estado-plan btn-desactivar" type="button" data-estado="INACTIVO" data-texto="inactivo">
+                            <i class="bi bi-slash-circle" aria-hidden="true"></i>Marcar como inactivo
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <button class="btn btn-agregar" type="button" id="btnAgregarCurso">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Agregar curso
+            </button>
+        </div>
     </section>
 
     <div class="barra-herramientas">
@@ -101,10 +131,28 @@
                                 th:attr="data-id=${item.id},data-nombre=${item.etiqueta},data-creditos=${item.creditos},data-horas=${item.horasSemanales},data-sesiones=${item.cantidadSesiones}">
                             Editar
                         </button>
-                        <button class="btn btn-sm btn-cancelar btn-prerrequisito" type="button"
-                                th:attr="data-id=${item.id},data-nombre=${item.etiqueta},data-ciclo=${item.ciclo}">
-                            + Prerrequisito
-                        </button>
+                        <div class="dropdown d-inline-block">
+                            <button class="btn btn-sm btn-mas" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                                    data-bs-popper-config='{"strategy":"fixed"}'
+                                    th:attr="aria-label='Más acciones para ' + ${item.nombreCurso}">
+                                <i class="bi bi-three-dots" aria-hidden="true"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end menu-acciones">
+                                <li>
+                                    <button class="dropdown-item btn-prerrequisito" type="button"
+                                            th:attr="data-id=${item.id},data-nombre=${item.etiqueta},data-ciclo=${item.ciclo}">
+                                        <i class="bi bi-link-45deg" aria-hidden="true"></i>Agregar prerrequisito
+                                    </button>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <button class="dropdown-item btn-desactivar btn-quitar-curso" type="button"
+                                            th:attr="data-id=${item.id},data-nombre=${item.etiqueta}">
+                                        <i class="bi bi-trash3" aria-hidden="true"></i>Quitar de la malla
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
                     </td>
                 </tr>
                 </tbody>
@@ -117,6 +165,7 @@
 
         <div class="estado-vacio" th:if="${#lists.isEmpty(cursos)}">
             <strong>El plan no tiene cursos.</strong>
+            <p class="mb-0">Usa “Agregar curso” para armar la malla con cursos del catálogo.</p>
         </div>
     </section>
 </main>
@@ -195,6 +244,91 @@
         </div>
     </div>
 </div>
+
+<!-- Modal: agregar curso del catálogo a la malla -->
+<div class="modal fade" id="agregarCursoModal" tabindex="-1" aria-labelledby="tituloAgregarCurso" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="formAgregarCurso" method="post" th:action="@{/malla/planes/{id}/cursos/agregar(id=${planSeleccionado})}">
+                <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <div class="modal-header">
+                    <div>
+                        <p class="modal-subtitulo" th:text="${plan.codigo}">Malla curricular</p>
+                        <h2 class="modal-title fs-5" id="tituloAgregarCurso">Agregar curso a la malla</h2>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="idCurso">Curso del catálogo</label>
+                            <select class="form-select" id="idCurso" name="idCurso" required th:disabled="${#lists.isEmpty(cursosDisponibles)}">
+                                <option value="" th:text="${#lists.isEmpty(cursosDisponibles)} ? 'Todos los cursos activos ya están en la malla' : 'Selecciona un curso'">Selecciona un curso</option>
+                                <option th:each="c : ${cursosDisponibles}" th:value="${c.id}"
+                                        th:text="${c.codigo + ' - ' + c.nombre}">ISI001 - Curso</option>
+                            </select>
+                            <div class="form-text">Solo se listan cursos activos que aún no están en este plan.</div>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <label class="form-label" for="cicloNuevo">Ciclo</label>
+                            <select class="form-select" id="cicloNuevo" name="ciclo" required>
+                                <option th:each="c : ${#numbers.sequence(1, plan.cantidadCiclos)}" th:value="${c}" th:text="${c}">1</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <label class="form-label" for="creditosNuevo">Créditos</label>
+                            <input class="form-control" type="number" step="0.1" min="0.1" id="creditosNuevo" name="creditos" value="4" required>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <label class="form-label" for="horasNuevo">Horas/sem.</label>
+                            <input class="form-control" type="number" step="0.1" min="0.1" id="horasNuevo" name="horasSemanales" value="4" required>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <label class="form-label" for="sesionesNuevo">Sesiones</label>
+                            <select class="form-select" id="sesionesNuevo" name="cantidadSesiones">
+                                <option value="1">1</option>
+                                <option value="2" selected>2</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancelar" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-agregar" th:disabled="${#lists.isEmpty(cursosDisponibles)}">Agregar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: confirmación -->
+<div class="modal fade" id="confirmacionModal" tabindex="-1" aria-labelledby="tituloConfirmacion" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content modal-confirmacion">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="tituloConfirmacion">Confirmar acción</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p id="mensajeConfirmacion" class="mb-0"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancelar" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-agregar" id="btnConfirmarAccion">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Formularios ocultos: quitar curso y cambiar estado del plan -->
+<form id="formAccion" method="post" class="d-none" th:attr="data-base-url=@{/malla/}">
+    <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+    <input type="hidden" name="plan" th:value="${planSeleccionado}">
+</form>
+<form id="formEstado" method="post" class="d-none" th:action="@{/malla/planes/{id}/estado(id=${planSeleccionado})}">
+    <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+    <input type="hidden" name="estado" id="estadoPlan">
+</form>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script th:src="@{/js/malla.js}"></script>

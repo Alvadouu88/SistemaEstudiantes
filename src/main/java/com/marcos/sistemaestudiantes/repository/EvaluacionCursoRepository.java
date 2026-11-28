@@ -21,6 +21,8 @@ public interface EvaluacionCursoRepository extends JpaRepository<EvaluacionCurso
 
     List<EvaluacionCurso> findByPeriodo_Id(Long idPeriodo);
 
+    List<EvaluacionCurso> findByPlanCurso_Id(Long idPlanCurso);
+
     // Cursos que ya tienen esquema de evaluaciones en el periodo
     @Query("SELECT COUNT(DISTINCT e.planCurso.id) FROM EvaluacionCurso e WHERE e.periodo.id = :idPeriodo")
     long contarCursosConEsquema(@Param("idPeriodo") Long idPeriodo);

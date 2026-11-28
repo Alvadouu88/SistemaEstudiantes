@@ -48,7 +48,7 @@
                     </td>
                     <td class="text-end">
                         <a class="btn btn-sm btn-cancelar" th:if="${ev.pendiente}"
-                           th:href="@{/mis-secciones/{id}/reprogramaciones(id=${seccion.id}, evaluacion=${ev.id})}">
+                           th:href="@{/mis-solicitudes(seccion=${seccion.id}, evaluacion=${ev.id})}">
                             Solicitar reprogramación
                         </a>
                     </td>

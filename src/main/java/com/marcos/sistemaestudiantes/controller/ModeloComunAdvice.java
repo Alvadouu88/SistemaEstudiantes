@@ -1,6 +1,7 @@
 package com.marcos.sistemaestudiantes.controller;
 
 import com.marcos.sistemaestudiantes.service.SolicitudReprogramacionService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -19,7 +20,11 @@ public class ModeloComunAdvice {
     }
 
     @ModelAttribute("solicitudesPendientes")
-    public Long solicitudesPendientes() {
+    public Long solicitudesPendientes(HttpServletRequest request) {
+        // La API REST no usa sidebar
+        if (request.getRequestURI().startsWith(request.getContextPath() + "/api/")) {
+            return 0L;
+        }
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         boolean esAdmin = auth != null && auth.getAuthorities().stream()
                 .anyMatch(a -> "ROLE_ADMINISTRADOR".equals(a.getAuthority()));
