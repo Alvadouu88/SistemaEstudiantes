@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usuarios | Sistema Estudiantes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+</head>
+<body class="con-sidebar"
+      th:attr="data-abrir-modal=${abrirModal},data-docente-preseleccionado=${docentePreseleccionado},data-usuario-actual=${#authentication.name}">
+<aside th:replace="~{fragments/sidebar :: sidebar('usuarios')}"></aside>
+
+<main class="contenedor-principal">
+    <section class="encabezado-pagina">
+        <div>
+            <h1>Usuarios</h1>
+            <p>Accesos al sistema del personal administrativo y de los docentes.</p>
+        </div>
+        <button class="btn btn-agregar" id="btnNuevoUsuario" type="button">+ Nuevo usuario</button>
+    </section>
+
+    <div class="alert alert-success alert-dismissible fade show" th:if="${exito}" role="alert">
+        <span th:text="${exito}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+    <div class="alert alert-danger alert-dismissible fade show" th:if="${error}" role="alert">
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+
+    <section class="tarjeta-tabla">
+        <div class="tarjeta-tabla__cabecera">
+            <div>
+                <h2>Cuentas de acceso</h2>
+                <p th:if="${#strings.isEmpty(busqueda)}"
+                   th:text="${pagina.totalElements} + (${pagina.totalElements == 1} ? ' usuario registrado' : ' usuarios registrados')">0 usuarios</p>
+                <p th:unless="${#strings.isEmpty(busqueda)}"
+                   th:text="${pagina.totalElements} + ' resultado(s) para “' + ${busqueda} + '”'">0 resultados</p>
+                <p class="tarjeta-tabla__nota"><i class="bi bi-info-circle" aria-hidden="true"></i>Los usuarios no se eliminan (quedan en matrículas, notas y auditorías): se desactivan.</p>
+            </div>
+            <form class="buscador-tabla" th:action="@{/usuarios}" method="get" role="search">
+                <div class="buscador-tabla__campo">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input class="form-control" type="search" name="q" th:value="${busqueda}"
+                           placeholder="Buscar por usuario, nombre o código de docente" aria-label="Buscar usuarios">
+                </div>
+                <a class="btn btn-sm btn-cancelar" th:href="@{/usuarios}" th:unless="${#strings.isEmpty(busqueda)}">Limpiar</a>
+            </form>
+        </div>
+
+        <div class="table-responsive" th:if="${!#lists.isEmpty(usuarios)}">
+            <table class="table tabla-responsiva align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Nombre</th>
+                    <th>Roles</th>
+                    <th>Docente vinculado</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${usuarios}">
+                    <td data-label="Usuario">
+                        <span class="codigo-usuario" th:text="${item.nombreUsuario}">cmendoza</span>
+                        <span class="etiqueta-tipo ms-1" th:if="${item.nombreUsuario == #authentication.name}">Tú</span>
+                    </td>
+                    <td data-label="Nombre">
+                        <div class="fw-bold" th:text="${item.nombreMostrar}">Carlos Mendoza</div>
+                        <div class="small text-muted" th:if="${item.creadoEn != null}"
+                             th:text="'Desde ' + ${#temporals.format(item.creadoEn, 'dd/MM/yyyy')}">Desde 01/08/2026</div>
+                    </td>
+                    <td data-label="Roles">
+                        <span class="etiqueta-rol etiqueta-rol--admin" th:if="${item.rolAdministrador}">Administrador</span>
+                        <span class="etiqueta-rol etiqueta-rol--docente" th:if="${item.rolDocente}">Docente</span>
+                    </td>
+                    <td data-label="Docente vinculado">
+                        <th:block th:if="${item.idDocente != null}">
+                            <span class="codigo-docente" th:text="${item.codigoDocente}">DOC001</span>
+                            <div class="small mt-1" th:text="${item.nombreDocente}">Ramírez, Carlos</div>
+                        </th:block>
+                        <span class="text-muted small" th:if="${item.idDocente == null}">—</span>
+                    </td>
+                    <td data-label="Estado">
+                        <span class="etiqueta-estado"
+                              th:classappend="${item.activo} ? ' etiqueta-estado--activo' : ' etiqueta-estado--inactivo'"
+                              th:text="${item.activo} ? 'Activo' : 'Inactivo'">Activo</span>
+                    </td>
+                    <td class="text-end celda-acciones">
+                        <button class="btn btn-sm btn-editar" type="button"
+                                th:attr="data-id=${item.id},data-nombre-usuario=${item.nombreUsuario},data-nombre-mostrar=${item.nombreMostrar},data-activo=${item.activo},data-administrador=${item.rolAdministrador},data-es-docente=${item.rolDocente},data-id-docente=${item.idDocente},data-docente=${item.idDocente != null ? item.codigoDocente + ' · ' + item.nombreDocente : ''}">
+                            Editar
+                        </button>
+                        <div class="dropdown d-inline-block">
+                            <button class="btn btn-sm btn-mas" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                                    data-bs-popper-config='{"strategy":"fixed"}'
+                                    th:attr="aria-label='Más acciones para ' + ${item.nombreUsuario}">
+                                <i class="bi bi-three-dots" aria-hidden="true"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end menu-acciones">
+                                <li>
+                                    <button class="dropdown-item btn-contrasena" type="button"
+                                            th:attr="data-id=${item.id},data-nombre=${item.nombreUsuario}">
+                                        <i class="bi bi-key" aria-hidden="true"></i>Restablecer contraseña
+                                    </button>
+                                </li>
+                                <th:block th:if="${item.nombreUsuario != #authentication.name}">
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li th:if="${item.activo}">
+                                        <button class="dropdown-item btn-desactivar" type="button"
+                                                th:attr="data-id=${item.id},data-nombre=${item.nombreUsuario}">
+                                            <i class="bi bi-slash-circle" aria-hidden="true"></i>Desactivar
+                                        </button>
+                                    </li>
+                                    <li th:unless="${item.activo}">
+                                        <button class="dropdown-item btn-activar" type="button"
+                                                th:attr="data-id=${item.id},data-nombre=${item.nombreUsuario}">
+                                            <i class="bi bi-check-circle" aria-hidden="true"></i>Activar
+                                        </button>
+                                    </li>
+                                </th:block>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <nav th:if="${pagina.totalPages > 1}" aria-label="Navegación de páginas" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${pagina.first} ? 'disabled'">
+                    <a class="page-link" th:href="@{/usuarios(page=${pagina.number - 1}, q=${busqueda})}">Anterior</a>
+                </li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, pagina.totalPages - 1)}"
+                    th:classappend="${i == pagina.number} ? 'active'">
+                    <a class="page-link" th:href="@{/usuarios(page=${i}, q=${busqueda})}" th:text="${i + 1}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${pagina.last} ? 'disabled'">
+                    <a class="page-link" th:href="@{/usuarios(page=${pagina.number + 1}, q=${busqueda})}">Siguiente</a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="estado-vacio" th:if="${#lists.isEmpty(usuarios) and #strings.isEmpty(busqueda)}">
+            <strong>No hay usuarios registrados.</strong>
+        </div>
+        <div class="estado-vacio" th:if="${#lists.isEmpty(usuarios) and !#strings.isEmpty(busqueda)}">
+            <strong>Ningún usuario coincide con la búsqueda.</strong>
+        </div>
+    </section>
+</main>
+
+<!-- Modal: nuevo / editar usuario -->
+<div class="modal fade" id="usuarioModal" tabindex="-1" aria-labelledby="tituloUsuarioModal" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="formUsuario" th:action="@{/usuarios/guardar}" th:object="${usuario}" method="post" novalidate>
+                <div class="modal-header">
+                    <div>
+                        <p class="modal-subtitulo">Usuarios</p>
+                        <h2 class="modal-title fs-5" id="tituloUsuarioModal">Nuevo usuario</h2>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="usuarioId" th:value="${usuarioId}">
+                    <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="nombreUsuario">Nombre de usuario</label>
+                            <input class="form-control" id="nombreUsuario" th:field="*{nombreUsuario}" type="text"
+                                   minlength="4" maxlength="50" pattern="[A-Za-z0-9._\-]+" required autocomplete="off"
+                                   placeholder="Ejemplo: jperez"
+                                   th:classappend="${#fields.hasErrors('nombreUsuario')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('nombreUsuario')}" th:errors="*{nombreUsuario}">Usuario no válido.</div>
+                            <div class="form-text">Se guarda en minúsculas.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="nombreMostrar">Nombre a mostrar</label>
+                            <input class="form-control" id="nombreMostrar" th:field="*{nombreMostrar}" type="text"
+                                   maxlength="150" required placeholder="Ejemplo: Juan Pérez"
+                                   th:classappend="${#fields.hasErrors('nombreMostrar')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('nombreMostrar')}" th:errors="*{nombreMostrar}">Ingresa el nombre.</div>
+                        </div>
+
+                        <div class="col-12" id="campoPassword">
+                            <label class="form-label" for="password">Contraseña inicial</label>
+                            <input class="form-control" id="password" th:field="*{password}" type="password"
+                                   minlength="8" maxlength="72" autocomplete="new-password"
+                                   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Contraseña no válida.</div>
+                            <div class="form-text">Mínimo 8 caracteres, con letras y números. El usuario puede cambiarla en “Mi cuenta”.</div>
+                        </div>
+
+                        <div class="col-12">
+                            <span class="form-label d-block">Roles</span>
+                            <div class="d-flex flex-wrap gap-3" th:classappend="${#fields.hasErrors('roles')} ? 'is-invalid'">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="rolAdministrador" th:field="*{roles}" value="ADMINISTRADOR">
+                                    <label class="form-check-label" for="rolAdministrador">Administrador</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="rolDocente" th:field="*{roles}" value="DOCENTE">
+                                    <label class="form-check-label" for="rolDocente">Docente</label>
+                                </div>
+                            </div>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('roles')}" th:errors="*{roles}">Asigna un rol.</div>
+                        </div>
+
+                        <div class="col-12" id="campoDocente">
+                            <label class="form-label" for="idDocente">Docente vinculado</label>
+                            <select class="form-select" id="idDocente" name="idDocente">
+                                <option value="">Selecciona un docente</option>
+                                <option th:if="${usuarioEditado != null and usuarioEditado.idDocente != null}"
+                                        th:value="${usuarioEditado.idDocente}" data-vinculado="true"
+                                        th:text="${usuarioEditado.codigoDocente + ' · ' + usuarioEditado.nombreDocente}">DOC001 · Docente</option>
+                                <option th:each="d : ${docentesDisponibles}" th:value="${d.id}"
+                                        th:selected="${usuario.idDocente == d.id}"
+                                        th:text="${d.codigo + ' · ' + d.nombre}">DOC002 · Docente</option>
+                            </select>
+                            <div class="form-text">Obligatorio para el rol Docente. Solo se listan docentes activos sin usuario.</div>
+                        </div>
+                    </div>
+
+                    <div class="interruptor-estado mt-3">
+                        <div>
+                            <label class="form-check-label fw-semibold" for="activo">Usuario activo</label>
+                            <p>Un usuario inactivo no puede iniciar sesión.</p>
+                        </div>
+                        <div class="form-check form-switch m-0">
+                            <input class="form-check-input" id="activo" th:field="*{activo}" type="checkbox" role="switch">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancelar" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-agregar">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: restablecer contraseña -->
+<div class="modal fade" id="contrasenaModal" tabindex="-1" aria-labelledby="tituloContrasena" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="formContrasena" method="post" th:attr="data-base-url=@{/usuarios/}" novalidate>
+                <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <div class="modal-header">
+                    <div>
+                        <p class="modal-subtitulo">Usuarios</p>
+                        <h2 class="modal-title fs-5" id="tituloContrasena">Restablecer contraseña</h2>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted" id="usuarioContrasena">Usuario</p>
+                    <label class="form-label" for="nueva">Contraseña nueva</label>
+                    <input class="form-control" id="nueva" name="nueva" type="password" minlength="8" maxlength="72"
+                           required autocomplete="new-password">
+                    <div class="form-text">Mínimo 8 caracteres, con letras y números.</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancelar" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-agregar">Restablecer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: confirmación -->
+<div class="modal fade" id="confirmacionModal" tabindex="-1" aria-labelledby="tituloConfirmacion" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content modal-confirmacion">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="tituloConfirmacion">Confirmar acción</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p id="mensajeConfirmacion" class="mb-0"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancelar" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-agregar" id="btnConfirmarAccion">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="formAccion" method="post" class="d-none" th:attr="data-base-url=@{/usuarios/}">
+    <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+    <input type="hidden" name="page" th:value="${pagina.number}">
+    <input type="hidden" name="size" th:value="${pagina.size}">
+</form>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/usuarios.js}"></script>
+</body>
+</html>

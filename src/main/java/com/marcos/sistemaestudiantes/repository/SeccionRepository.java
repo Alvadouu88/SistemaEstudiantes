@@ -18,5 +18,9 @@ public interface SeccionRepository extends JpaRepository<Seccion, Long> {
 
     boolean existsByPlanCurso_Id(Long idPlanCurso);
 
+    // Secciones de un plan en el periodo y estado indicados (matrícula)
+    List<Seccion> findByPeriodo_IdAndPlanCurso_PlanEstudio_IdAndEstadoOrderByPlanCurso_CicloAscPlanCurso_Curso_NombreAscCodigoAsc(
+            Long idPeriodo, Long idPlan, String estado);
+
     long countByPeriodo_Id(Long idPeriodo);
 }

@@ -93,6 +93,12 @@
                                 <i class="bi bi-three-dots" aria-hidden="true"></i>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end menu-acciones">
+                                <li th:if="${!docentesConUsuario.contains(item.id)}">
+                                    <a class="dropdown-item" th:href="@{/usuarios(docente=${item.id})}">
+                                        <i class="bi bi-person-plus" aria-hidden="true"></i>Crear usuario
+                                    </a>
+                                </li>
+                                <li th:if="${!docentesConUsuario.contains(item.id)}"><hr class="dropdown-divider"></li>
                                 <li>
                                     <button class="dropdown-item btn-desactivar" type="button"
                                             th:attr="data-id=${item.id},data-nombre=${item.nombres + ' ' + item.apellidos}">

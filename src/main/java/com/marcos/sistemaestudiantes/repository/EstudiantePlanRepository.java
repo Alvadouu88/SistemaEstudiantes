@@ -11,4 +11,9 @@ import java.util.Optional;
 public interface EstudiantePlanRepository extends JpaRepository<EstudiantePlan, Long> {
     List<EstudiantePlan> findByEstudianteId(Long estudianteId);
     Optional<EstudiantePlan> findByEstudianteIdAndPlanEstudioId(Long estudianteId, Long planId);
+
+    // Planes activos de estudiantes activos (los que se pueden matricular)
+    List<EstudiantePlan> findByEstadoAndEstudiante_Estado(String estado, String estadoEstudiante);
+
+    List<EstudiantePlan> findByEstudiante_IdAndEstadoOrderByFechaIngresoDesc(Long idEstudiante, String estado);
 }

@@ -58,7 +58,7 @@
                     <td th:text="${#temporals.format(item.inicioMatricula, 'dd/MM/yyyy') + ' – ' + #temporals.format(item.finMatricula, 'dd/MM/yyyy')}">15/07/2026 – 14/08/2026</td>
                     <td>
                         <span class="etiqueta-estado"
-                              th:classappend="${item.estado == 'EN_CURSO' or item.estado == 'MATRICULA'} ? ' etiqueta-estado--activo' : (${item.estado == 'PLANIFICADO'} ? ' etiqueta-estado--planificado' : ' etiqueta-estado--inactivo')"
+                              th:classappend="${item.estado == 'EN_CURSO'} ? ' etiqueta-estado--activo' : (${item.estado == 'PLANIFICADO'} ? ' etiqueta-estado--planificado' : ' etiqueta-estado--inactivo')"
                               th:text="${item.estadoTexto}">En curso</span>
                     </td>
                     <td class="text-center" th:text="${item.secciones}">1</td>

@@ -12,6 +12,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -24,7 +25,8 @@ public class UsuarioSecurityService implements UserDetailsService {
             @NonNull String nombreUsuario
     ) throws UsernameNotFoundException {
 
-        Usuario usuario = usuarioRepository.findByNombreUsuario(nombreUsuario)
+        // Los nombres de usuario se guardan en minúsculas
+        Usuario usuario = usuarioRepository.findByNombreUsuario(nombreUsuario.trim().toLowerCase(Locale.ROOT))
                 .orElseThrow(() -> new UsernameNotFoundException(
                         "Usuario no encontrado"
                 ));

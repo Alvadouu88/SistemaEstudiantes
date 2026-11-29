@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.OffsetDateTime;
+import java.util.Locale;
 
 @Configuration
 @RequiredArgsConstructor
@@ -36,12 +37,14 @@ public class InitialDataConfig {
 
         return args -> {
             // 1. Crear Administrador
-            if (usuarioRepository.findByNombreUsuario(usernameAdmin).isEmpty()) {
+            // Los nombres de usuario se guardan en minúsculas (ck_usuario_nombre_minusculas)
+            String nombreAdmin = usernameAdmin.trim().toLowerCase(Locale.ROOT);
+            if (usuarioRepository.findByNombreUsuario(nombreAdmin).isEmpty()) {
                 Rol rolAdministrador = rolRepository.findByCodigo("ADMINISTRADOR")
                         .orElseThrow(() -> new IllegalStateException("No existe el rol ADMINISTRADOR"));
 
                 Usuario admin = new Usuario();
-                admin.setNombreUsuario(usernameAdmin);
+                admin.setNombreUsuario(nombreAdmin);
                 admin.setNombreMostrar("Administrador del sistema");
                 admin.setPasswordHash(passwordEncoder.encode(passwordAdmin));
                 admin.setActivo(true);

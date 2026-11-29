@@ -111,7 +111,7 @@ public class PeriodoAcademicoService {
         PeriodoAcademico periodo = obtenerPorId(id);
 
         String nuevoEstado = switch (periodo.getEstado()) {
-            case "PLANIFICADO", "MATRICULA" -> "EN_CURSO";
+            case "PLANIFICADO" -> "EN_CURSO";
             case "EN_CURSO" -> "CERRADO";
             default -> throw new IllegalArgumentException("El periodo ya está cerrado.");
         };

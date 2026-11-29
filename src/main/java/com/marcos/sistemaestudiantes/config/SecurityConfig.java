@@ -47,7 +47,7 @@ public class SecurityConfig {
                 .securityMatcher("/api/**")
                 .authenticationProvider(authenticationProvider)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/yo").authenticated()
+                        .requestMatchers("/api/yo", "/api/yo/**").authenticated()
                         .requestMatchers("/api/docente/**").hasRole("DOCENTE")
                         .anyRequest().hasRole("ADMINISTRADOR")
                 )
@@ -76,7 +76,7 @@ public class SecurityConfig {
                         // 1. Permisos de Administrador (Gestión total)
                         .requestMatchers("/cursos/**", "/estudiantes/**", "/docentes/**", "/dashboard/**",
                                 "/historial/**", "/matriculas/**", "/malla/**",
-                                "/periodos/**", "/secciones/**", "/solicitudes/**").hasRole("ADMINISTRADOR")
+                                "/periodos/**", "/secciones/**", "/solicitudes/**", "/usuarios/**").hasRole("ADMINISTRADOR")
 
                         // 2. Permisos Mixtos (Si quieres que el docente solo VEA el listado general de estudiantes/cursos)
                         //.requestMatchers(HttpMethod.GET, "/estudiantes/**", "/cursos/**").hasAnyRole("ADMINISTRADOR", "DOCENTE")

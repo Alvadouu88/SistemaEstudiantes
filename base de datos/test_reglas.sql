@@ -1,8 +1,8 @@
 -- =========================================================
--- PRUEBAS DE LAS REGLAS ACADÉMICAS (migraciones 01 y 02)
+-- PRUEBAS DE LAS REGLAS ACADÉMICAS (migraciones 01 a 05)
 --
 -- Ejecutar sobre una BD con basededatosuniversidad.sql +
--- migracion_01_reglas_academicas.sql + inserts.sql.
+-- migracion_01 a migracion_05 + inserts.sql.
 -- Todo corre en una transacción que se revierte al final.
 -- Las pruebas de plazo de notas asumen que hoy está dentro del
 -- periodo 2026-2 (la semana 16 es del 23/11/2026 al 29/11/2026).
@@ -212,7 +212,7 @@ SELECT pg_temp.verificar(
 SELECT pg_temp.verificar(
     (SELECT resultado FROM v_resultado_curso r
      INNER JOIN detalle_matricula dm ON dm.id_detalle = r.id_detalle
-     WHERE dm.estado = 'RETIRADO') = 'RETIRADO',
+     WHERE dm.id_matricula = 1 AND dm.estado = 'RETIRADO') = 'RETIRADO',
     'El resultado del curso retirado es RETIRADO');
 
 
@@ -431,6 +431,137 @@ SELECT pg_temp.verificar(
 SELECT pg_temp.verificar(
     (SELECT COUNT(*) FROM v_solicitud_reprogramacion WHERE codigo_seccion = 'ISI101-A') = 2,
     'La vista de solicitudes resuelve la sección de evaluaciones y clases');
+
+
+-- 12. MIGRACIÓN 03: PRERREQUISITOS DE PERIODOS ANTERIORES Y ESTADOS
+-- ISI004 exige ISI001 (prueba 1). EST001 aprueba ISI001 en 2026-2
+-- (corrección del administrador con motivo).
+INSERT INTO calificacion (id_detalle, id_evaluacion, nota, registrado_por, motivo_cambio)
+SELECT 1, e.id_evaluacion, 18, 1, 'Prueba migración 03'
+FROM evaluacion e
+WHERE e.id_seccion = 1
+ON CONFLICT (id_detalle, id_evaluacion)
+DO UPDATE SET nota = EXCLUDED.nota, registrado_por = EXCLUDED.registrado_por, motivo_cambio = EXCLUDED.motivo_cambio;
+
+SELECT pg_temp.verificar(
+    (SELECT resultado FROM v_resultado_curso WHERE id_detalle = 1) = 'APROBADO',
+    'EST001 aprobó ISI001 en 2026-2');
+
+-- Un periodo anterior (2026-1) y uno posterior (2027-1, creado en la prueba 2),
+-- cada uno con una sección abierta de ISI004.
+INSERT INTO periodo_academico (codigo, fecha_inicio, fecha_fin, inicio_matricula, fin_matricula)
+VALUES ('2026-1', '2026-03-15', '2026-07-15', '2026-02-15', '2026-03-14');
+
+SELECT fn_clonar_esquema_evaluacion(4, 1, id_periodo) FROM periodo_academico WHERE codigo IN ('2026-1', '2027-1');
+
+INSERT INTO seccion (id_plan_curso, id_periodo, id_docente, codigo, cupo)
+SELECT 4, id_periodo, 2, 'ISI104-' || codigo, 30
+FROM periodo_academico
+WHERE codigo IN ('2026-1', '2027-1');
+
+INSERT INTO seccion_horario (id_seccion, dia_semana, hora_inicio, hora_fin)
+SELECT s.id_seccion, d.dia, TIME '16:00', TIME '18:00'
+FROM seccion s, (VALUES (2), (4)) AS d(dia)
+WHERE s.codigo IN ('ISI104-2026-1', 'ISI104-2027-1');
+
+UPDATE seccion SET estado = 'ABIERTA' WHERE codigo IN ('ISI104-2026-1', 'ISI104-2027-1');
+
+INSERT INTO matricula (id_estudiante_plan, id_periodo, fecha_matricula, registrado_por)
+SELECT m.id_estudiante_plan, p.id_periodo, p.inicio_matricula, 1
+FROM matricula m, periodo_academico p
+WHERE m.id_matricula = 1
+  AND p.codigo IN ('2026-1', '2027-1');
+
+-- 2027-1 empieza después de 2026-2: el prerrequisito ya está aprobado.
+INSERT INTO detalle_matricula (id_matricula, id_seccion)
+SELECT m.id_matricula, s.id_seccion
+FROM matricula m
+INNER JOIN periodo_academico p ON p.id_periodo = m.id_periodo
+INNER JOIN seccion s ON s.id_periodo = p.id_periodo AND s.codigo = 'ISI104-2027-1'
+WHERE p.codigo = '2027-1'
+  AND m.id_estudiante_plan = (SELECT id_estudiante_plan FROM matricula WHERE id_matricula = 1);
+
+SELECT pg_temp.verificar(
+    EXISTS (SELECT 1 FROM detalle_matricula dm
+            INNER JOIN seccion s ON s.id_seccion = dm.id_seccion
+            WHERE s.codigo = 'ISI104-2027-1' AND dm.estado = 'INSCRITO'),
+    'Con el prerrequisito aprobado en un periodo anterior, la inscripción procede');
+
+-- 2026-1 empieza antes de 2026-2: esa aprobación todavía no existía.
+SELECT pg_temp.esperar_error(
+    $q$INSERT INTO detalle_matricula (id_matricula, id_seccion)
+       SELECT m.id_matricula, s.id_seccion
+       FROM matricula m
+       INNER JOIN periodo_academico p ON p.id_periodo = m.id_periodo
+       INNER JOIN seccion s ON s.id_periodo = p.id_periodo AND s.codigo = 'ISI104-2026-1'
+       WHERE p.codigo = '2026-1'
+         AND m.id_estudiante_plan = (SELECT id_estudiante_plan FROM matricula WHERE id_matricula = 1)$q$,
+    'Falta aprobar el prerrequisito');
+
+-- Estados redundantes eliminados
+SELECT pg_temp.esperar_error(
+    $q$UPDATE periodo_academico SET estado = 'MATRICULA' WHERE codigo = '2027-1'$q$,
+    'ck_periodo_estado');
+
+SELECT pg_temp.esperar_error(
+    $q$UPDATE matricula SET estado = 'CERRADA' WHERE id_matricula = 1$q$,
+    'ck_matricula_estado');
+
+
+-- 13. MIGRACIÓN 04: VENTANA DE MATRÍCULA Y CIERRE DEL PERIODO
+-- 2027-1: matrícula del 15/02/2027 al 14/03/2027
+SELECT pg_temp.esperar_error(
+    $q$INSERT INTO matricula (id_estudiante_plan, id_periodo, fecha_matricula, registrado_por)
+       SELECT m.id_estudiante_plan, p.id_periodo, DATE '2027-04-01', 1
+       FROM matricula m, periodo_academico p
+       WHERE m.id_matricula = 2 AND p.codigo = '2027-1'$q$,
+    'La matrícula del periodo 2027-1 es del 15/02/2027 al 14/03/2027');
+
+-- Reactivar una matrícula anulada fuera de la ventana de 2026-2
+UPDATE matricula SET estado = 'ANULADA' WHERE id_matricula = 2;
+
+SELECT pg_temp.esperar_error(
+    $q$UPDATE matricula SET estado = 'REGISTRADA', fecha_matricula = DATE '2026-09-01' WHERE id_matricula = 2$q$,
+    'La matrícula del periodo 2026-2 es del');
+
+-- Cerrar 2027-1: la sección abierta pasa a CERRADA y el borrador a CANCELADA
+INSERT INTO seccion (id_plan_curso, id_periodo, id_docente, codigo, cupo)
+SELECT 5, id_periodo, 2, 'ISI105-2027-1', 30 FROM periodo_academico WHERE codigo = '2027-1';
+
+UPDATE periodo_academico SET estado = 'CERRADO' WHERE codigo = '2027-1';
+
+SELECT pg_temp.verificar(
+    (SELECT estado FROM seccion WHERE codigo = 'ISI104-2027-1') = 'CERRADA'
+    AND (SELECT estado FROM seccion WHERE codigo = 'ISI105-2027-1') = 'CANCELADA',
+    'Al cerrar el periodo, la sección abierta queda CERRADA y el borrador CANCELADA');
+
+SELECT pg_temp.esperar_error(
+    $q$UPDATE periodo_academico SET estado = 'EN_CURSO' WHERE codigo = '2027-1'$q$,
+    'no se puede reabrir');
+
+SELECT pg_temp.esperar_error(
+    $q$INSERT INTO matricula (id_estudiante_plan, id_periodo, fecha_matricula, registrado_por)
+       SELECT m.id_estudiante_plan, p.id_periodo, p.inicio_matricula, 1
+       FROM matricula m, periodo_academico p
+       WHERE m.id_matricula = 2 AND p.codigo = '2027-1'$q$,
+    'ya está cerrado');
+
+
+-- 14. MIGRACIÓN 05: USUARIOS
+SELECT pg_temp.verificar(
+    NOT EXISTS (SELECT 1 FROM rol WHERE codigo = 'ACADEMICO')
+    AND (SELECT COUNT(*) FROM rol) = 2,
+    'Solo existen los roles ADMINISTRADOR y DOCENTE');
+
+SELECT pg_temp.esperar_error(
+    $q$INSERT INTO usuario (nombre_usuario, nombre_mostrar, password_hash)
+       VALUES ('JPerez', 'Juan Pérez', repeat('x', 60))$q$,
+    'ck_usuario_nombre_minusculas');
+
+SELECT pg_temp.esperar_error(
+    $q$INSERT INTO usuario (nombre_usuario, nombre_mostrar, password_hash)
+       VALUES ('jp', 'Juan Pérez', repeat('x', 60))$q$,
+    'ck_usuario_nombre_minusculas');
 
 \echo '=== TODAS LAS PRUEBAS PASARON ==='
 

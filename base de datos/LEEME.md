@@ -9,8 +9,12 @@ PostgreSQL. La aplicación usa `spring.jpa.hibernate.ddl-auto=none`: el esquema 
 | 1 | `basededatosuniversidad.sql` | Esquema base (tablas, triggers, vistas) y malla ISI-2026. |
 | 2 | `migracion_01_reglas_academicas.sql` | Evaluaciones por curso y periodo, prerrequisitos, horarios inmutables, cupo, cruces, plazo de notas y auditoría, promedio sin redondear parciales, historial de docentes. |
 | 3 | `migracion_02_solicitudes_reprogramacion.sql` | Evaluaciones solo en periodos planificados; solicitudes de reprogramación de clases y evaluaciones que aprueba el administrador. |
-| 4 | `inserts.sql` | Datos de prueba (docentes, estudiantes, periodo 2026-2, sección ISI101-A). |
-| — | `test_reglas.sql` | Pruebas de las reglas. Corre dentro de una transacción que se revierte. |
+| 4 | `migracion_03_coherencia_matricula.sql` | Prerrequisitos aprobados solo en periodos anteriores; quita los estados redundantes `MATRICULA` (periodo) y `CERRADA` (matrícula). |
+| 5 | `migracion_04_cierre_y_ventana_matricula.sql` | Cerrar un periodo cierra sus secciones (y no se reabre); la matrícula solo se registra dentro de la ventana `inicio_matricula`–`fin_matricula`. |
+| 6 | `migracion_05_usuarios.sql` | Quita el rol `ACADEMICO` (sin uso) y exige `nombre_usuario` en minúsculas. |
+| 7 | `inserts.sql` | Datos de prueba (docentes, estudiantes, periodo 2026-2, sección ISI101-A). |
+| 8 (opcional) | `escenario_pruebas_matricula.sql` | Escenario que se conserva para probar la matrícula desde la app: prerrequisitos de ciclo 1 → 2, periodo 2026-1 cerrado con Matemática 1 y periodo 2027-1 con secciones para probar cupo, cruces, curso repetido y prerrequisitos. Se carga una sola vez. |
+| — | `test_reglas.sql` | Pruebas de las reglas sobre una BD recién creada (pasos 1–7). Corre dentro de una transacción que se revierte. |
 
 Instalación desde cero:
 
@@ -19,6 +23,9 @@ createdb -E UTF8 -T template0 GestorEstudiantes
 psql -d GestorEstudiantes -v ON_ERROR_STOP=1 -f basededatosuniversidad.sql
 psql -d GestorEstudiantes -v ON_ERROR_STOP=1 -f migracion_01_reglas_academicas.sql
 psql -d GestorEstudiantes -v ON_ERROR_STOP=1 -f migracion_02_solicitudes_reprogramacion.sql
+psql -d GestorEstudiantes -v ON_ERROR_STOP=1 -f migracion_03_coherencia_matricula.sql
+psql -d GestorEstudiantes -v ON_ERROR_STOP=1 -f migracion_04_cierre_y_ventana_matricula.sql
+psql -d GestorEstudiantes -v ON_ERROR_STOP=1 -f migracion_05_usuarios.sql
 psql -d GestorEstudiantes -v ON_ERROR_STOP=1 -f inserts.sql
 psql -d GestorEstudiantes -f test_reglas.sql
 ```
@@ -46,7 +53,7 @@ Las nuevas reglas van en un archivo `migracion_NN_…sql` nuevo; no se modifican
   - Cada cambio queda en `calificacion_auditoria`.
   - `v_resultado_curso` promedia sin redondear los parciales y redondea solo la nota final (13.5 → 14).
 - **Docentes:** hay un docente por sección y se puede cambiar (debe estar activo; la sección no debe estar cancelada). Los cambios se registran en `seccion_docente_historial`.
-- **Usuarios:** solo para docentes y personal administrativo. El rol `DOCENTE` exige `usuario.id_docente`.
+- **Usuarios:** solo para docentes y personal administrativo. El rol `DOCENTE` exige `usuario.id_docente`. Desde la migración 05 los roles son `ADMINISTRADOR` y `DOCENTE`, y `nombre_usuario` va en minúsculas.
 
 ## Reglas de la migración 02
 
@@ -56,3 +63,21 @@ Las nuevas reglas van en un archivo `migracion_NN_…sql` nuevo; no se modifican
   - `EVALUACION`: nueva fecha. La fecha efectiva (`v_evaluacion_seccion`) es la de la solicitud aprobada más reciente. No se puede reprogramar si ya tiene notas.
   - Una sola solicitud pendiente por evaluación o clase; una clase solo se mueve una vez. Los datos de una solicitud no cambian después de creada.
 - `v_solicitud_reprogramacion` lista las solicitudes con su sección, curso y docente.
+
+## Reglas de la migración 03
+
+- **Prerrequisitos:** solo cuenta un curso aprobado en un periodo que empezó antes que el de la matrícula (antes valía cualquier otro periodo, incluso uno posterior).
+- **Periodo:** estados `PLANIFICADO` → `EN_CURSO` → `CERRADO`. El estado `MATRICULA` se quitó: la ventana de matrícula ya está en `inicio_matricula` / `fin_matricula`.
+- **Matrícula:** estados `REGISTRADA`, `CONFIRMADA` y `ANULADA`. `CERRADA` se quitó: una matrícula de un periodo cerrado ya no se modifica. Solo hay una matrícula por estudiante, plan y periodo (`uq_matricula`); volver a matricular reactiva la anulada.
+
+## Reglas de la migración 04
+
+- **Cierre del periodo** (`fn_cerrar_periodo`): al pasar a `CERRADO`, sus secciones `ABIERTA` quedan `CERRADA` y las `BORRADOR` quedan `CANCELADA`. Un periodo cerrado no se puede reabrir.
+- **Ventana de matrícula** (`fn_validar_matricula`): una matrícula se registra, o se reactiva si estaba anulada, solo con `fecha_matricula` entre `inicio_matricula` y `fin_matricula` y en un periodo que no está cerrado.
+- **Inscripción de cursos:** también respeta esa ventana, pero la valida la aplicación (`MatriculaService`) porque depende de la fecha de hoy; así los scripts pueden cargar datos de periodos pasados. Retirar un curso se permite hasta que el periodo cierre.
+
+## Reglas de la migración 05
+
+- **Roles:** `ADMINISTRADOR` y `DOCENTE`. Se quitó `ACADEMICO`: ninguna ruta de la aplicación lo usaba.
+- **Nombre de usuario:** se guarda en minúsculas y con al menos 4 caracteres (`ck_usuario_nombre_minusculas`), para que la unicidad no dependa de mayúsculas.
+

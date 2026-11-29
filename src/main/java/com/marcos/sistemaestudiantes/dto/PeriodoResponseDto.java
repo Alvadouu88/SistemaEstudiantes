@@ -16,7 +16,7 @@ public record PeriodoResponseDto(
     public String getEstadoTexto() {
         return switch (estado) {
             case "PLANIFICADO" -> "Planificado";
-            case "MATRICULA", "EN_CURSO" -> "En curso";
+            case "EN_CURSO" -> "En curso";
             case "CERRADO" -> "Cerrado";
             default -> estado;
         };
@@ -27,6 +27,12 @@ public record PeriodoResponseDto(
         return "PLANIFICADO".equals(estado);
     }
 
+    // Ventana de matrícula abierta hoy
+    public boolean isMatriculaAbierta() {
+        LocalDate hoy = LocalDate.now();
+        return !"CERRADO".equals(estado) && !hoy.isBefore(inicioMatricula) && !hoy.isAfter(finMatricula);
+    }
+
     public boolean isEliminable() {
         return "PLANIFICADO".equals(estado) && secciones == 0;
     }
@@ -34,7 +40,7 @@ public record PeriodoResponseDto(
     // Texto del botón para pasar al siguiente estado (null si ya está cerrado)
     public String getAccionSiguiente() {
         return switch (estado) {
-            case "PLANIFICADO", "MATRICULA" -> "Iniciar periodo";
+            case "PLANIFICADO" -> "Iniciar periodo";
             case "EN_CURSO" -> "Cerrar periodo";
             default -> null;
         };

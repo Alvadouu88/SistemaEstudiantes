@@ -1124,3 +1124,121 @@ body {
         width: 100%;
     }
 }
+
+/* ========================================================
+   MATRÍCULAS
+   ======================================================== */
+.buscador-tabla:has(.form-select) {
+    flex-basis: 540px;
+}
+
+.buscador-tabla .form-select {
+    flex: 0 0 auto;
+    width: auto;
+}
+
+.fila-retirada td {
+    color: var(--texto-suave);
+}
+
+.fila-retirada .codigo-curso {
+    opacity: 0.6;
+}
+
+/* Ventana de matrícula del periodo (lista de matrículas) */
+.encabezado-pagina p.ventana-matricula {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.ventana-matricula--abierta {
+    background-color: #DCFCE7;
+    color: #15803D !important;
+}
+
+.ventana-matricula--cerrada {
+    background-color: #F1F5F9;
+    color: #475569 !important;
+}
+
+/* ========================================================
+   USUARIOS
+   ======================================================== */
+.codigo-usuario {
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--azul-hover);
+    background-color: #F1F5F9;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    border: 1px solid var(--borde);
+}
+
+.etiqueta-rol {
+    display: inline-block;
+    margin: 0.1rem 0.25rem 0.1rem 0;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.etiqueta-rol--admin {
+    background-color: #DBEAFE;
+    color: #1D4ED8;
+}
+
+.etiqueta-rol--docente {
+    background-color: #DCFCE7;
+    color: #15803D;
+}
+
+/* Mi cuenta */
+.grid-cuenta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.25rem;
+}
+
+.tarjeta-cuenta {
+    padding: 1.5rem;
+    background-color: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    box-shadow: var(--sombra-suave);
+}
+
+.tarjeta-cuenta h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    color: var(--azul-hover);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.tarjeta-cuenta dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.6rem 1rem;
+    margin: 0;
+}
+
+.tarjeta-cuenta dt {
+    color: var(--texto-suave);
+    font-weight: 500;
+}
+
+.tarjeta-cuenta dd {
+    margin: 0;
+    color: var(--texto);
+    font-weight: 600;
+}

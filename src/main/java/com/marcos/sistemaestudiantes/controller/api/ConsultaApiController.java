@@ -4,7 +4,6 @@ import com.marcos.sistemaestudiantes.dto.CambioDocenteDto;
 import com.marcos.sistemaestudiantes.dto.ClaseProgramadaDto;
 import com.marcos.sistemaestudiantes.dto.DashboardDto;
 import com.marcos.sistemaestudiantes.dto.EvaluacionSeccionDto;
-import com.marcos.sistemaestudiantes.dto.MatriculaReporteDto;
 import com.marcos.sistemaestudiantes.dto.NotasAlumnoDto;
 import com.marcos.sistemaestudiantes.dto.PeriodoMatriculaDto;
 import com.marcos.sistemaestudiantes.dto.PeriodoResponseDto;
@@ -20,7 +19,6 @@ import com.marcos.sistemaestudiantes.service.EvaluacionCursoService;
 import com.marcos.sistemaestudiantes.service.EvaluacionService;
 import com.marcos.sistemaestudiantes.service.HistorialAcademicoService;
 import com.marcos.sistemaestudiantes.service.MallaService;
-import com.marcos.sistemaestudiantes.service.MatriculaService;
 import com.marcos.sistemaestudiantes.service.PeriodoAcademicoService;
 import com.marcos.sistemaestudiantes.service.SeccionService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -37,11 +35,11 @@ import java.util.List;
 
 /**
  * API REST de consultas académicas del administrador: periodos, malla, secciones,
- * historial académico, matrículas, dashboard y estudiantes en riesgo.
+ * historial académico, dashboard y estudiantes en riesgo.
  */
 @RestController
 @RequestMapping("/api")
-@Tag(name = "Consultas académicas", description = "Periodos, malla, secciones, historial, matrículas, dashboard y riesgo académico")
+@Tag(name = "Consultas académicas", description = "Periodos, malla, secciones, historial, dashboard y riesgo académico")
 public class ConsultaApiController {
 
     private final PeriodoAcademicoService periodoService;
@@ -53,7 +51,6 @@ public class ConsultaApiController {
     private final CalificacionService calificacionService;
     private final EstudianteService estudianteService;
     private final HistorialAcademicoService historialService;
-    private final MatriculaService matriculaService;
     private final DashboardService dashboardService;
 
     public ConsultaApiController(PeriodoAcademicoService periodoService,
@@ -65,7 +62,6 @@ public class ConsultaApiController {
                                  CalificacionService calificacionService,
                                  EstudianteService estudianteService,
                                  HistorialAcademicoService historialService,
-                                 MatriculaService matriculaService,
                                  DashboardService dashboardService) {
         this.periodoService = periodoService;
         this.mallaService = mallaService;
@@ -76,7 +72,6 @@ public class ConsultaApiController {
         this.calificacionService = calificacionService;
         this.estudianteService = estudianteService;
         this.historialService = historialService;
-        this.matriculaService = matriculaService;
         this.dashboardService = dashboardService;
     }
 
@@ -146,7 +141,7 @@ public class ConsultaApiController {
     }
 
     // ==========================================
-    // 3. HISTORIAL ACADÉMICO Y MATRÍCULAS
+    // 3. HISTORIAL ACADÉMICO
     // ==========================================
     @GetMapping("/estudiantes/{id}/historial")
     @Operation(summary = "Periodos en los que el estudiante tiene matrícula")
@@ -160,12 +155,6 @@ public class ConsultaApiController {
     public ResumenPeriodoDto verHistorial(@PathVariable Long id, @PathVariable Long idPeriodo) {
         estudianteService.buscarPorId(id);
         return historialService.resumenPeriodo(id, idPeriodo);
-    }
-
-    @GetMapping("/matriculas")
-    @Operation(summary = "Reporte de matrículas registradas")
-    public List<MatriculaReporteDto> listarMatriculas() {
-        return matriculaService.obtenerReporte();
     }
 
     // ==========================================

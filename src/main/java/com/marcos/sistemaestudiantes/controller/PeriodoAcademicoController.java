@@ -58,7 +58,8 @@ public class PeriodoAcademicoController {
         try {
             String estado = periodoService.avanzarEstado(id);
             redirectAttributes.addFlashAttribute("exito",
-                    "EN_CURSO".equals(estado) ? "El periodo está en curso." : "El periodo fue cerrado.");
+                    "EN_CURSO".equals(estado) ? "El periodo está en curso."
+                            : "El periodo fue cerrado junto con sus secciones.");
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }

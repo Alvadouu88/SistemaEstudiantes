@@ -4,6 +4,7 @@ package com.marcos.sistemaestudiantes.controller;
 import com.marcos.sistemaestudiantes.dto.DocenteRequestDto;
 import com.marcos.sistemaestudiantes.dto.DocenteResponseDto;
 import com.marcos.sistemaestudiantes.service.DocenteService;
+import com.marcos.sistemaestudiantes.service.UsuarioService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
@@ -18,9 +19,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class DocenteController {
 
     private final DocenteService docenteService;
+    private final UsuarioService usuarioService;
 
-    public DocenteController(DocenteService docenteService) {
+    public DocenteController(DocenteService docenteService, UsuarioService usuarioService) {
         this.docenteService = docenteService;
+        this.usuarioService = usuarioService;
     }
 
     @GetMapping
@@ -100,6 +103,7 @@ public class DocenteController {
         model.addAttribute("docenteId", id);
         model.addAttribute("abrirModal", abrirModal);
         model.addAttribute("busqueda", busqueda == null ? "" : busqueda.trim());
+        model.addAttribute("docentesConUsuario", usuarioService.idsDocentesConUsuario());
 
         return "docentes/docentes";
     }
