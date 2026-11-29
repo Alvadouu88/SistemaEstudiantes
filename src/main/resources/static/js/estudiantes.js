@@ -84,18 +84,8 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        const editando = estudianteId.value !== "";
-        const nombreCompleto = `${nombres.value.trim()} ${apellidos.value.trim()}`;
-
-        mostrarConfirmacion(
-            editando ? "¿Modificar estudiante?" : "¿Registrar estudiante?",
-            editando
-                ? `Se actualizará la información de “${nombreCompleto}”.`
-                : `Se registrará a “${nombreCompleto}” en el sistema.`,
-            editando ? "Sí, modificar" : "Sí, registrar",
-            "btn-primary",
-            () => formEstudiante.submit()
-        );
+        // Guardar no pide confirmación: solo se confirman las acciones destructivas
+        formEstudiante.submit();
     });
 
     // Botones "Desactivar" (cambian el estado a INACTIVO de forma rápida)

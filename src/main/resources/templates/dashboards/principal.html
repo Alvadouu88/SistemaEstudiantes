@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard | Sistema Estudiantes</title>
+    <title>Dashboard | Khipu</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/main.css}">
     <link rel="stylesheet" th:href="@{/css/sidebar.css}">
@@ -73,25 +73,26 @@
                 <div class="tarjeta-tabla__cabecera">
                     <div>
                         <h2><i class="bi bi-exclamation-triangle text-warning" aria-hidden="true"></i> Alumnos en riesgo</h2>
-                        <p>Promedio parcial menor a 13 o asistencia menor a 70%.</p>
+                        <p>Según calificaciones, asistencia y cursos desaprobados que arrastran.</p>
                     </div>
-                    <span class="contador-bloque" th:text="${#lists.size(dashboard.alumnosRiesgo)}">1</span>
+                    <a class="btn btn-sm btn-cancelar" th:href="@{/seguimiento(periodo=${dashboard.idPeriodo})}">
+                        Ver seguimiento <span class="contador-bloque ms-1" th:text="${#lists.size(dashboard.alumnosRiesgo)}">1</span>
+                    </a>
                 </div>
                 <div class="table-responsive" th:if="${!#lists.isEmpty(dashboard.alumnosRiesgo)}">
                     <table class="table align-middle mb-0">
                         <thead>
-                        <tr><th>Alumno</th><th>Curso</th><th class="text-center">Promedio parcial</th><th class="text-center">Asistencia</th><th>Motivo</th></tr>
+                        <tr><th>Alumno</th><th>Nivel</th><th class="text-center">Promedio</th><th class="text-center">Asistencia</th><th>Motivos</th></tr>
                         </thead>
                         <tbody>
-                        <tr th:each="a : ${dashboard.alumnosRiesgo}">
-                            <td><span class="codigo-estudiante" th:text="${a.codigo}">EST001</span> <span th:text="${a.alumno}">Alumno</span></td>
-                            <td><span th:text="${a.curso}">Curso</span> <span class="small text-muted" th:text="'(' + ${a.seccion} + ')'">(A)</span></td>
-                            <td class="text-center" th:text="${a.promedioParcial != null} ? ${#numbers.formatDecimal(a.promedioParcial, 1, 2)} : '—'">8.00</td>
+                        <tr th:each="a, it : ${dashboard.alumnosRiesgo}" th:if="${it.index < 6}">
+                            <td><span class="codigo-estudiante" th:text="${a.codigo}">EST001</span> <span th:text="${a.estudiante}">Alumno</span></td>
+                            <td><span class="etiqueta-riesgo" th:classappend="'etiqueta-riesgo--' + ${#strings.toLowerCase(a.nivel)}" th:text="${a.nivelTexto}">Riesgo alto</span></td>
+                            <td class="text-center" th:text="${a.promedio != null} ? ${#numbers.formatDecimal(a.promedio, 1, 2)} : '—'">8.00</td>
                             <td class="text-center" th:text="${a.asistencia != null} ? ${a.asistencia} + '%' : '—'">—</td>
-                            <td>
-                                <span class="etiqueta-alerta" th:each="m : ${a.motivos}">
-                                    <i class="bi bi-exclamation-circle" aria-hidden="true"></i> <span th:text="${m}">Promedio bajo</span>
-                                </span>
+                            <td class="small">
+                                <span th:text="${#strings.listJoin(a.motivos.size() > 2 ? a.motivos.subList(0, 2) : a.motivos, ' · ')}">Promedio bajo</span>
+                                <span class="text-muted" th:if="${a.motivos.size() > 2}" th:text="|· y ${a.motivos.size() - 2} más|">· y 3 más</span>
                             </td>
                         </tr>
                         </tbody>

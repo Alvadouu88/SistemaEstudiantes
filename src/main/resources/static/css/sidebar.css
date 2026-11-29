@@ -334,3 +334,11 @@ body.con-sidebar.sidebar-mini {
 .sidebar-mini .sidebar-admin__seccion {
     display: none;
 }
+
+/* Foco con teclado: anillo blanco visible sobre el fondo azul */
+.sidebar-admin a:focus-visible,
+.sidebar-admin button:focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: -2px;
+    border-radius: 8px;
+}

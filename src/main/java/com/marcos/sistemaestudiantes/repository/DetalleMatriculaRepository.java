@@ -22,6 +22,21 @@ public interface DetalleMatriculaRepository extends JpaRepository<DetalleMatricu
 
     boolean existsByMatricula_IdAndEstado(Long idMatricula, String estado);
 
+    // Cursos del plan aprobados por el estudiante en periodos que empezaron antes de la fecha indicada
+    @Query(value = """
+            SELECT DISTINCT s.id_plan_curso
+            FROM v_resultado_curso r
+            JOIN detalle_matricula dm ON dm.id_detalle = r.id_detalle
+            JOIN matricula m ON m.id_matricula = dm.id_matricula
+            JOIN periodo_academico p ON p.id_periodo = m.id_periodo
+            JOIN seccion s ON s.id_seccion = dm.id_seccion
+            WHERE m.id_estudiante_plan = :idEstudiantePlan
+              AND r.resultado = 'APROBADO'
+              AND p.fecha_inicio < :fechaInicio
+            """, nativeQuery = true)
+    List<Long> idsPlanCursoAprobados(@Param("idEstudiantePlan") Long idEstudiantePlan,
+                                     @Param("fechaInicio") LocalDate fechaInicio);
+
     boolean existsByMatricula_Id(Long idMatricula);
 
     List<DetalleMatricula> findByMatricula_IdOrderBySeccion_PlanCurso_CicloAscSeccion_PlanCurso_Curso_NombreAsc(Long idMatricula);

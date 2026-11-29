@@ -71,18 +71,8 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        const editando = cursoId.value !== "";
-        const nombreCurso = nombre.value.trim();
-
-        mostrarConfirmacion(
-            editando ? "¿Modificar curso?" : "¿Crear curso?",
-            editando
-                ? `Se actualizará la información de “${nombreCurso}”.`
-                : `Se agregará “${nombreCurso}” al catálogo académico.`,
-            editando ? "Sí, modificar" : "Sí, crear",
-            "btn-agregar",
-            () => formCurso.submit()
-        );
+        // Guardar no pide confirmación: solo se confirman las acciones destructivas
+        formCurso.submit();
     });
 
     // Botones "Desactivar"

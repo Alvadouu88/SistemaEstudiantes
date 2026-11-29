@@ -149,6 +149,9 @@ public class MatriculaService {
                 .filter(s -> !inscritas.contains(s.getPlanCurso().getCurso().getId()))
                 .toList();
         Map<Long, List<String>> horarios = horariosPorSeccion(secciones.stream().map(Seccion::getId).toList());
+        // Aprobados en periodos anteriores: para avisar antes del clic qué prerrequisito falta
+        Set<Long> aprobados = Set.copyOf(detalleRepository.idsPlanCursoAprobados(
+                matricula.getEstudiantePlan().getId(), matricula.getPeriodo().getFechaInicio()));
 
         return secciones.stream()
                 .map(s -> {
@@ -157,9 +160,14 @@ public class MatriculaService {
                             .map(r -> r.getCurso().getCodigo())
                             .sorted()
                             .toList();
+                    List<String> pendientes = pc.getPrerrequisitos().stream()
+                            .filter(r -> !aprobados.contains(r.getId()))
+                            .map(r -> r.getCurso().getCodigo() + " " + r.getCurso().getNombre())
+                            .sorted()
+                            .toList();
                     return new SeccionDisponibleDto(s.getId(), s.getCodigo(), pc.getCurso().getCodigo(),
                             pc.getCurso().getNombre(), pc.getCiclo(), pc.getCreditos(), nombreDocente(s.getDocente()),
-                            horarios.getOrDefault(s.getId(), List.of()), s.getMatriculados(), s.getCupo(), requisitos);
+                            horarios.getOrDefault(s.getId(), List.of()), s.getMatriculados(), s.getCupo(), requisitos, pendientes);
                 })
                 .toList();
     }

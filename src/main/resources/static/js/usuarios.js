@@ -113,16 +113,8 @@ document.addEventListener("DOMContentLoaded", () => {
             formUsuario.classList.add("was-validated");
             return;
         }
-        const editando = usuarioId.value !== "";
-        mostrarConfirmacion(
-            editando ? "¿Modificar usuario?" : "¿Crear usuario?",
-            editando
-                ? `Se actualizará el usuario “${nombreUsuario.value.trim().toLowerCase()}”.`
-                : `Se creará el usuario “${nombreUsuario.value.trim().toLowerCase()}”.`,
-            editando ? "Sí, modificar" : "Sí, crear",
-            "btn-agregar",
-            () => formUsuario.submit()
-        );
+        // Guardar no pide confirmación: solo se confirman las acciones destructivas
+        formUsuario.submit();
     });
 
     // Restablecer contraseña

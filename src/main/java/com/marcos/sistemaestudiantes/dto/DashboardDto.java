@@ -16,7 +16,8 @@ public record DashboardDto(
         String periodo,
         String estadoPeriodo,
         Indicadores indicadores,
-        List<AlumnoRiesgo> alumnosRiesgo,
+        // Estudiantes con algún nivel de riesgo (ver SeguimientoService)
+        List<SeguimientoEstudianteDto> alumnosRiesgo,
         List<NotaPendiente> notasPendientes,
         List<EsquemaIncompleto> esquemasIncompletos,
         long solicitudesPendientes,
@@ -36,16 +37,6 @@ public record DashboardDto(
             BigDecimal promedioGeneral,
             int cursosCerrados,
             Integer porcentajeAprobados
-    ) {}
-
-    public record AlumnoRiesgo(
-            String codigo,
-            String alumno,
-            String curso,
-            String seccion,
-            BigDecimal promedioParcial,
-            BigDecimal asistencia,
-            List<String> motivos
     ) {}
 
     public record RendimientoCurso(

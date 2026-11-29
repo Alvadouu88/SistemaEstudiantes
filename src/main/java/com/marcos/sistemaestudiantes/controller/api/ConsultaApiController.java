@@ -35,11 +35,11 @@ import java.util.List;
 
 /**
  * API REST de consultas académicas del administrador: periodos, malla, secciones,
- * historial académico, dashboard y estudiantes en riesgo.
+ * historial académico y dashboard.
  */
 @RestController
 @RequestMapping("/api")
-@Tag(name = "Consultas académicas", description = "Periodos, malla, secciones, historial, dashboard y riesgo académico")
+@Tag(name = "Consultas académicas", description = "Periodos, malla, secciones, historial y dashboard")
 public class ConsultaApiController {
 
     private final PeriodoAcademicoService periodoService;
@@ -158,7 +158,7 @@ public class ConsultaApiController {
     }
 
     // ==========================================
-    // 4. DASHBOARD Y RIESGO ACADÉMICO
+    // 4. DASHBOARD (el riesgo académico está en /api/seguimiento)
     // ==========================================
     @GetMapping("/dashboard")
     @Operation(summary = "Indicadores del periodo (por defecto, el periodo en curso)")
@@ -166,11 +166,6 @@ public class ConsultaApiController {
         return dashboardService.obtener(periodoObligatorio(idPeriodo));
     }
 
-    @GetMapping("/riesgo")
-    @Operation(summary = "Estudiantes en riesgo académico del periodo (promedio bajo o asistencia baja)")
-    public List<DashboardDto.AlumnoRiesgo> listarAlumnosEnRiesgo(@RequestParam(name = "periodo", required = false) Long idPeriodo) {
-        return dashboardService.obtener(periodoObligatorio(idPeriodo)).alumnosRiesgo();
-    }
 
     // Métodos auxiliares privados
     private Long periodoObligatorio(Long idPeriodo) {

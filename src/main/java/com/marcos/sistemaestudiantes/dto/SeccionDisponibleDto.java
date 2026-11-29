@@ -18,8 +18,14 @@ public record SeccionDisponibleDto(
         List<String> horarios,
         Integer matriculados,
         Short cupo,
-        List<String> prerrequisitos
+        List<String> prerrequisitos,
+        // Prerrequisitos que el estudiante aún no aprueba (la BD rechazaría la inscripción)
+        List<String> prerrequisitosPendientes
 ) {
+    public boolean isFaltaPrerrequisito() {
+        return !prerrequisitosPendientes.isEmpty();
+    }
+
     public boolean isSinCupo() {
         return matriculados != null && cupo != null && matriculados >= cupo;
     }

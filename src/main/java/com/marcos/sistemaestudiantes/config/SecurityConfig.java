@@ -76,13 +76,13 @@ public class SecurityConfig {
                         // 1. Permisos de Administrador (Gestión total)
                         .requestMatchers("/cursos/**", "/estudiantes/**", "/docentes/**", "/dashboard/**",
                                 "/historial/**", "/matriculas/**", "/malla/**",
-                                "/periodos/**", "/secciones/**", "/solicitudes/**", "/usuarios/**").hasRole("ADMINISTRADOR")
+                                "/periodos/**", "/secciones/**", "/solicitudes/**", "/usuarios/**", "/seguimiento/**").hasRole("ADMINISTRADOR")
 
                         // 2. Permisos Mixtos (Si quieres que el docente solo VEA el listado general de estudiantes/cursos)
                         //.requestMatchers(HttpMethod.GET, "/estudiantes/**", "/cursos/**").hasAnyRole("ADMINISTRADOR", "DOCENTE")
 
                         // 3. Permisos de Docente (Asistencia, Calificaciones y sus Secciones)
-                        .requestMatchers("/mis-secciones/**", "/mis-solicitudes/**", "/mi-calendario/**", "/calificaciones/**", "/asistencia/**").hasRole("DOCENTE")
+                        .requestMatchers("/mis-secciones/**", "/mis-solicitudes/**", "/mi-calendario/**", "/mi-seguimiento/**", "/calificaciones/**", "/asistencia/**").hasRole("DOCENTE")
 
                         // 4. Rutas públicas
                         .requestMatchers("/login", "/error", "/css/**", "/js/**", "/images/**").permitAll()

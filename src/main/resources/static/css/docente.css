@@ -87,6 +87,43 @@
     font-weight: 600;
 }
 
+/* Calificaciones: la columna del alumno queda fija al desplazar en horizontal */
+.tabla-notas .col-alumno {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 170px;
+    background-color: var(--blanco);
+    box-shadow: inset -1px 0 0 var(--borde);
+}
+
+.tabla-notas thead .col-alumno {
+    z-index: 2;
+}
+
+.tabla-notas .col-promedio {
+    min-width: 96px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Más específico que el color de celda de Bootstrap (.table > :not(caption) > * > *) */
+.tabla-notas > tbody > tr > td.promedio-desaprobatorio {
+    color: var(--rojo);
+}
+
+@media (max-width: 640px) {
+    .tabla-notas .col-numero {
+        display: none;
+    }
+
+    .tabla-notas .col-alumno {
+        min-width: 130px;
+        max-width: 150px;
+        font-size: 0.9rem;
+    }
+}
+
 /* Calificaciones */
 .cabecera-evaluacion {
     text-align: center;

@@ -21,7 +21,7 @@ public class OpenApiConfig {
     public OpenAPI documentacionApi() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("API REST · Sistema de Gestión y Seguimiento Académico")
+                        .title("API REST · Khipu — Gestión y seguimiento académico")
                         .version("1.0")
                         .description("Estudiantes, docentes, cursos, malla, secciones, matrículas, notas, asistencia, "
                                 + "historial académico, dashboard y riesgo académico. "

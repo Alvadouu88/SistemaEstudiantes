@@ -84,9 +84,10 @@ document.addEventListener("DOMContentLoaded", () => {
             mostrarConfirmacion(
                 cerrar ? "¿Cerrar periodo?" : "¿Iniciar periodo?",
                 cerrar
-                    ? `“${boton.dataset.codigo}” pasará a Cerrado. Ya no se podrá modificar su esquema de evaluaciones.`
+                    ? `“${boton.dataset.codigo}” quedará cerrado y no se podrá reabrir. Sus secciones abiertas se cerrarán, `
+                      + `las que estén en borrador se cancelarán y ya no se podrán registrar matrículas ni cambiar su esquema de evaluaciones.`
                     : `“${boton.dataset.codigo}” pasará a En curso. Solo puede haber un periodo en curso a la vez.`,
-                cerrar ? "Sí, cerrar" : "Sí, iniciar",
+                cerrar ? "Sí, cerrar periodo" : "Sí, iniciar",
                 cerrar ? "btn-desactivar" : "btn-agregar",
                 () => enviarAccion(boton.dataset.id, "avanzar")
             );

@@ -81,18 +81,8 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        const editando = docenteId.value !== "";
-        const nombreDocente = `${nombres.value.trim()} ${apellidos.value.trim()}`;
-
-        mostrarConfirmacion(
-            editando ? "¿Modificar docente?" : "¿Registrar docente?",
-            editando
-                ? `Se actualizará la información de “${nombreDocente}”.`
-                : `Se registrará a “${nombreDocente}” en la plana docente.`,
-            editando ? "Sí, modificar" : "Sí, registrar",
-            "btn-agregar",
-            () => formDocente.submit()
-        );
+        // Guardar no pide confirmación: solo se confirman las acciones destructivas
+        formDocente.submit();
     });
 
     // Botones "Desactivar"

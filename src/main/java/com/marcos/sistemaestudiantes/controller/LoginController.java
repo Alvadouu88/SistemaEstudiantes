@@ -8,8 +8,11 @@ import com.marcos.sistemaestudiantes.repository.SeccionRepository;
 import com.marcos.sistemaestudiantes.repository.UsuarioRepository;
 import com.marcos.sistemaestudiantes.service.ClaseService;
 import com.marcos.sistemaestudiantes.service.CursoService;
+import com.marcos.sistemaestudiantes.service.DashboardService;
 import com.marcos.sistemaestudiantes.service.DocenteService;
 import com.marcos.sistemaestudiantes.service.EstudianteService;
+import com.marcos.sistemaestudiantes.service.EvaluacionCursoService;
+import com.marcos.sistemaestudiantes.service.PeriodoAcademicoService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -36,6 +39,9 @@ public class LoginController {
     private final CursoService cursoService;
     private final DocenteService docenteService;
     private final EstudianteService estudianteService;
+    private final DashboardService dashboardService;
+    private final EvaluacionCursoService evaluacionCursoService;
+    private final PeriodoAcademicoService periodoService;
 
     @GetMapping("/login")
     public String mostrarLogin(Authentication authentication) {
@@ -129,13 +135,20 @@ public class LoginController {
             return "inicio-docente";
         }
 
-        // Cifras de las tarjetas del menú del administrador
+        // Inicio del administrador: lo que requiere atención en el periodo en curso y un resumen
         model.addAttribute("nombreMostrar", usuarioRepository.findByNombreUsuario(authentication.getName())
                 .map(Usuario::getNombreMostrar)
                 .orElse(authentication.getName()));
         model.addAttribute("estudiantesActivos", estudianteService.contarActivos());
         model.addAttribute("docentesActivos", docenteService.contarActivos());
         model.addAttribute("cursosActivos", cursoService.contarActivos());
+
+        Long idPeriodo = evaluacionCursoService.periodoPorDefecto();
+        if (idPeriodo != null) {
+            model.addAttribute("periodo", periodoService.listar().stream()
+                    .filter(p -> p.id().equals(idPeriodo)).findFirst().orElse(null));
+            model.addAttribute("dashboard", dashboardService.obtener(idPeriodo));
+        }
 
         return "inicio";
     }

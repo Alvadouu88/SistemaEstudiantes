@@ -1,7 +1,7 @@
 package com.marcos.sistemaestudiantes.service;
 
 import com.marcos.sistemaestudiantes.dto.DashboardDto;
-import com.marcos.sistemaestudiantes.dto.DashboardDto.AlumnoRiesgo;
+import com.marcos.sistemaestudiantes.dto.SeguimientoEstudianteDto;
 import com.marcos.sistemaestudiantes.dto.DashboardDto.BarraDistribucion;
 import com.marcos.sistemaestudiantes.dto.DashboardDto.Indicadores;
 import com.marcos.sistemaestudiantes.dto.DashboardDto.RendimientoCurso;
@@ -27,9 +27,8 @@ import java.util.stream.Collectors;
 public class DashboardService {
 
     // Reglas de alerta
-    private static final BigDecimal PROMEDIO_RIESGO = BigDecimal.valueOf(13);
-    private static final BigDecimal ASISTENCIA_MINIMA = BigDecimal.valueOf(70);
-    private static final int NOTA_APROBATORIA = 14;
+    // Nota mínima aprobatoria (la misma del seguimiento académico)
+    private static final int NOTA_APROBATORIA = SeguimientoService.NOTA_APROBATORIA;
 
     // Rangos de la distribución de promedios (nota mínima aprobatoria: 14)
     private static final int[][] RANGOS = {{0, 7}, {8, 10}, {11, 13}, {14, 16}, {17, 20}};
@@ -37,13 +36,16 @@ public class DashboardService {
     private final DashboardRepository dashboardRepository;
     private final PeriodoAcademicoRepository periodoRepository;
     private final SolicitudReprogramacionService solicitudService;
+    private final SeguimientoService seguimientoService;
 
     public DashboardService(DashboardRepository dashboardRepository,
                             PeriodoAcademicoRepository periodoRepository,
-                            SolicitudReprogramacionService solicitudService) {
+                            SolicitudReprogramacionService solicitudService,
+                            SeguimientoService seguimientoService) {
         this.dashboardRepository = dashboardRepository;
         this.periodoRepository = periodoRepository;
         this.solicitudService = solicitudService;
+        this.seguimientoService = seguimientoService;
     }
 
     public DashboardDto obtener(Long idPeriodo) {
@@ -60,7 +62,8 @@ public class DashboardService {
                 periodo.getCodigo(),
                 periodo.getEstado(),
                 indicadores(inscripciones, secciones, vigentes),
-                alumnosEnRiesgo(inscripciones),
+                // Alumnos en riesgo: el mismo cálculo del módulo de seguimiento académico
+                seguimientoService.resumen(idPeriodo).detalle().stream().filter(SeguimientoEstudianteDto::isEnRiesgo).toList(),
                 dashboardRepository.notasPendientes(idPeriodo),
                 dashboardRepository.esquemasIncompletos(idPeriodo),
                 solicitudService.contarPendientes(),
@@ -87,28 +90,6 @@ public class DashboardService {
                 cerradas.size(),
                 cerradas.isEmpty() ? null : Math.round(aprobados * 100f / cerradas.size())
         );
-    }
-
-    // Promedio parcial < 13 (con notas registradas) o asistencia < 70% (con clases cerradas)
-    private List<AlumnoRiesgo> alumnosEnRiesgo(List<Inscripcion> inscripciones) {
-        List<AlumnoRiesgo> riesgo = new ArrayList<>();
-        for (Inscripcion i : inscripciones) {
-            List<String> motivos = new ArrayList<>();
-            BigDecimal asistencia = porcentajeAsistencia(i);
-
-            if (i.promedioParcial() != null && i.promedioParcial().compareTo(PROMEDIO_RIESGO) < 0) {
-                motivos.add("Promedio bajo");
-            }
-            if (asistencia != null && asistencia.compareTo(ASISTENCIA_MINIMA) < 0) {
-                motivos.add("Asistencia baja");
-            }
-            if (!motivos.isEmpty()) {
-                riesgo.add(new AlumnoRiesgo(i.codigoEstudiante(), i.alumno(), i.nombreCurso(), i.codigoSeccion(),
-                        redondear(i.promedioParcial()), asistencia, motivos));
-            }
-        }
-        riesgo.sort(Comparator.comparing(AlumnoRiesgo::promedioParcial, Comparator.nullsLast(Comparator.naturalOrder())));
-        return riesgo;
     }
 
     private List<RendimientoCurso> rendimientoPorCurso(List<Inscripcion> inscripciones) {
@@ -164,20 +145,11 @@ public class DashboardService {
         return i.promedioParcial();
     }
 
-    private BigDecimal porcentajeAsistencia(Inscripcion i) {
-        return i.clasesCerradas() == 0 ? null
-                : BigDecimal.valueOf(i.asistencias() * 100L).divide(BigDecimal.valueOf(i.clasesCerradas()), 1, RoundingMode.HALF_UP);
-    }
-
     private BigDecimal promedio(List<BigDecimal> valores) {
         if (valores.isEmpty()) {
             return null;
         }
         return valores.stream().reduce(BigDecimal.ZERO, BigDecimal::add)
                 .divide(BigDecimal.valueOf(valores.size()), 2, RoundingMode.HALF_UP);
-    }
-
-    private BigDecimal redondear(BigDecimal valor) {
-        return valor == null ? null : valor.setScale(2, RoundingMode.HALF_UP);
     }
 }

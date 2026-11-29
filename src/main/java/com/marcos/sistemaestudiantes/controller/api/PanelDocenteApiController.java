@@ -5,6 +5,7 @@ import com.marcos.sistemaestudiantes.dto.ClaseProgramadaDto;
 import com.marcos.sistemaestudiantes.dto.EvaluacionSeccionDto;
 import com.marcos.sistemaestudiantes.dto.NotasAlumnoDto;
 import com.marcos.sistemaestudiantes.dto.SeccionResumenDto;
+import com.marcos.sistemaestudiantes.dto.SeguimientoEstudianteDto;
 import com.marcos.sistemaestudiantes.dto.SolicitudClaseRequestDto;
 import com.marcos.sistemaestudiantes.dto.SolicitudDto;
 import com.marcos.sistemaestudiantes.dto.SolicitudEvaluacionRequestDto;
@@ -13,8 +14,10 @@ import com.marcos.sistemaestudiantes.model.Usuario;
 import com.marcos.sistemaestudiantes.service.CalendarioDocenteService;
 import com.marcos.sistemaestudiantes.service.CalificacionService;
 import com.marcos.sistemaestudiantes.service.ClaseService;
+import com.marcos.sistemaestudiantes.service.EvaluacionCursoService;
 import com.marcos.sistemaestudiantes.service.EvaluacionService;
 import com.marcos.sistemaestudiantes.service.SeccionService;
+import com.marcos.sistemaestudiantes.service.SeguimientoService;
 import com.marcos.sistemaestudiantes.service.SolicitudReprogramacionService;
 import com.marcos.sistemaestudiantes.service.UsuarioSecurityService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -35,7 +38,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/docente")
-@Tag(name = "Panel del docente", description = "Secciones, notas, calendario y reprogramaciones del docente autenticado")
+@Tag(name = "Panel del docente", description = "Secciones, notas, calendario, seguimiento y reprogramaciones del docente autenticado")
 public class PanelDocenteApiController {
 
     private final UsuarioSecurityService usuarioService;
@@ -45,6 +48,8 @@ public class PanelDocenteApiController {
     private final ClaseService claseService;
     private final CalendarioDocenteService calendarioService;
     private final SolicitudReprogramacionService solicitudService;
+    private final SeguimientoService seguimientoService;
+    private final EvaluacionCursoService evaluacionCursoService;
 
     public PanelDocenteApiController(UsuarioSecurityService usuarioService,
                                      SeccionService seccionService,
@@ -52,7 +57,9 @@ public class PanelDocenteApiController {
                                      CalificacionService calificacionService,
                                      ClaseService claseService,
                                      CalendarioDocenteService calendarioService,
-                                     SolicitudReprogramacionService solicitudService) {
+                                     SolicitudReprogramacionService solicitudService,
+                                     SeguimientoService seguimientoService,
+                                     EvaluacionCursoService evaluacionCursoService) {
         this.usuarioService = usuarioService;
         this.seccionService = seccionService;
         this.evaluacionService = evaluacionService;
@@ -60,6 +67,8 @@ public class PanelDocenteApiController {
         this.claseService = claseService;
         this.calendarioService = calendarioService;
         this.solicitudService = solicitudService;
+        this.seguimientoService = seguimientoService;
+        this.evaluacionCursoService = evaluacionCursoService;
     }
 
     // ==========================================
@@ -101,6 +110,13 @@ public class PanelDocenteApiController {
             @RequestParam(name = "semana", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate semana,
             Authentication authentication) {
         return calendarioService.semana(idDocente(usuario(authentication)), calendarioService.inicioDeSemana(semana));
+    }
+
+    @GetMapping("/seguimiento")
+    @Operation(summary = "Mis alumnos del periodo en curso con su nivel de riesgo académico")
+    public List<SeguimientoEstudianteDto> verSeguimiento(Authentication authentication) {
+        Long periodo = evaluacionCursoService.periodoPorDefecto();
+        return periodo == null ? List.of() : seguimientoService.listarDelDocente(periodo, idDocente(usuario(authentication)));
     }
 
     // ==========================================

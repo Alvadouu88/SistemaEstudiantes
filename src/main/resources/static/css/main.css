@@ -11,7 +11,7 @@
     --fondo: #F8FAFC;
     --blanco: #FFFFFF;
     --texto: #0F172A;
-    --texto-suave: #64748B;
+    --texto-suave: #566579;
     --borde: #E2E8F0;
 
     --fuente-principal: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -550,6 +550,19 @@ body {
     color: #15803D;
 }
 
+/* Cerrar un periodo es irreversible: se ve como acción destructiva */
+.btn-avanzar--cerrar {
+    border-color: #FECACA;
+    background-color: #FEF2F2;
+    color: var(--rojo);
+}
+
+.btn-avanzar--cerrar:hover {
+    border-color: var(--rojo);
+    background-color: #FEE2E2;
+    color: var(--rojo);
+}
+
 /* Los códigos no se parten en dos líneas */
 .codigo-curso,
 .codigo-docente,
@@ -1038,6 +1051,34 @@ body {
         content: none;
     }
 
+    /* Filas de detalle (collapse): ocultas hasta abrirlas; su tabla interna no se apila */
+    .table.tabla-responsiva tr.collapse:not(.show) {
+        display: none;
+    }
+
+    .table.tabla-responsiva tr.fila-detalle > td {
+        display: block;
+        text-align: left;
+    }
+
+    .table.tabla-responsiva tr.fila-detalle > td::before {
+        content: none;
+    }
+
+    .table.tabla-responsiva .detalle-seguimiento table { display: table; width: 100%; }
+    .table.tabla-responsiva .detalle-seguimiento thead { display: table-header-group; }
+    .table.tabla-responsiva .detalle-seguimiento tbody { display: table-row-group; }
+    .table.tabla-responsiva .detalle-seguimiento tr { display: table-row; padding: 0; }
+    .table.tabla-responsiva .detalle-seguimiento th,
+    .table.tabla-responsiva .detalle-seguimiento td {
+        display: table-cell;
+        width: auto;
+        padding: 0.35rem 0.5rem;
+        text-align: left;
+        border-bottom: 1px solid var(--borde);
+    }
+    .table.tabla-responsiva .detalle-seguimiento td::before { content: none; }
+
     .table.tabla-responsiva tbody tr:hover td {
         background-color: transparent;
     }
@@ -1240,5 +1281,259 @@ body {
 .tarjeta-cuenta dd {
     margin: 0;
     color: var(--texto);
+    font-weight: 600;
+}
+
+/* ========================================================
+   SEGUIMIENTO ACADÉMICO
+   ======================================================== */
+.etiqueta-riesgo {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.etiqueta-riesgo--alto { background-color: #FEF2F2; color: var(--rojo); border: 1px solid #FECACA; }
+.etiqueta-riesgo--medio { background-color: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+.etiqueta-riesgo--bajo { background-color: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+.etiqueta-riesgo--sin_riesgo { background-color: #DCFCE7; color: #15803D; border: 1px solid #BBF7D0; }
+
+.campo-periodo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 200px;
+}
+
+.resumen-riesgo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.resumen-riesgo__tarjeta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    padding: 1rem 1.25rem;
+    background-color: var(--blanco);
+    border: 1px solid var(--borde);
+    border-left: 5px solid var(--borde);
+    border-radius: 10px;
+    box-shadow: var(--sombra-suave);
+    text-align: left;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.resumen-riesgo__tarjeta:hover,
+.resumen-riesgo__tarjeta.activa {
+    box-shadow: var(--sombra-hover);
+    transform: translateY(-1px);
+}
+
+.resumen-riesgo__tarjeta.activa {
+    outline: 2px solid var(--azul-claro);
+    outline-offset: 2px;
+}
+
+.resumen-riesgo__tarjeta--alto { border-left-color: var(--rojo); }
+.resumen-riesgo__tarjeta--medio { border-left-color: var(--amarillo); }
+.resumen-riesgo__tarjeta--bajo { border-left-color: var(--azul-claro); }
+.resumen-riesgo__tarjeta--sin_riesgo { border-left-color: var(--verde); }
+
+.resumen-riesgo__valor {
+    color: var(--texto);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.resumen-riesgo__etiqueta {
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.reglas-riesgo {
+    margin-bottom: 1.25rem;
+    padding: 0.75rem 1rem;
+    background-color: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+}
+
+.reglas-riesgo summary {
+    color: var(--azul-principal);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.reglas-riesgo__cuerpo {
+    margin-top: 0.75rem;
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+}
+
+.lista-motivos {
+    margin: 0;
+    padding-left: 1rem;
+    font-size: 0.85rem;
+}
+
+.fila-detalle > td {
+    background-color: var(--fondo);
+}
+
+.detalle-seguimiento {
+    display: grid;
+    gap: 1rem;
+    padding: 0.5rem 0.25rem;
+    grid-template-columns: minmax(0, 1fr);
+    white-space: normal;
+}
+
+.detalle-seguimiento .lista-motivos {
+    overflow-wrap: anywhere;
+}
+
+.detalle-seguimiento th {
+    white-space: nowrap;
+}
+
+.detalle-seguimiento > div {
+    min-width: 0;
+}
+
+.detalle-seguimiento h3 {
+    margin: 0 0 0.5rem;
+    color: var(--azul-hover);
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+/* Campos obligatorios de los formularios */
+.campo-obligatorio::after {
+    content: " *";
+    color: var(--rojo);
+}
+
+.leyenda-obligatorios {
+    margin: 0 0 0.75rem;
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+}
+
+.leyenda-obligatorios span {
+    color: var(--rojo);
+}
+
+/* ========================================================
+   INICIO DEL ADMINISTRADOR: pendientes y resumen
+   ======================================================== */
+.lista-pendientes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lista-pendientes li + li {
+    border-top: 1px solid var(--borde);
+}
+
+.lista-pendientes a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1.5rem;
+    color: var(--texto);
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.lista-pendientes a:hover,
+.lista-pendientes a:focus-visible {
+    background-color: var(--fondo);
+}
+
+.lista-pendientes .bi-chevron-right {
+    margin-left: auto;
+    color: var(--texto-suave);
+}
+
+.pendiente__cifra {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    padding: 0 0.5rem;
+    border-radius: 8px;
+    background-color: #EFF6FF;
+    color: var(--azul-principal);
+    font-weight: 700;
+}
+
+.pendiente__cifra--alerta {
+    background-color: #FEF2F2;
+    color: var(--rojo);
+}
+
+.pendiente__texto {
+    color: var(--texto-suave);
+}
+
+.pendiente__texto strong {
+    color: var(--texto);
+    font-weight: 600;
+}
+
+.resumen-inicio {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+}
+
+.resumen-inicio__dato {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 1rem 1.25rem;
+    background-color: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    box-shadow: var(--sombra-suave);
+    color: var(--texto);
+    text-decoration: none;
+    transition: box-shadow 0.2s ease;
+}
+
+.resumen-inicio__dato:hover,
+.resumen-inicio__dato:focus-visible {
+    box-shadow: var(--sombra-hover);
+    color: var(--texto);
+}
+
+.resumen-inicio__valor {
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+.resumen-inicio__etiqueta {
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.encabezado-pagina p .ventana-matricula {
+    display: inline-flex;
+    margin-left: 0.5rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
     font-weight: 600;
 }

@@ -227,6 +227,7 @@ public class SeccionDocenteController {
         model.addAttribute("alumnos", calificacionService.listarAlumnos(idSeccion));
         model.addAttribute("evaluaciones", evaluacionService.listarPorSeccion(idSeccion));
         model.addAttribute("notasMap", calificacionService.mapaNotas(idSeccion));
+        model.addAttribute("promedios", calificacionService.promediosParciales(idSeccion));
 
         return "seccion/calificaciones";
     }

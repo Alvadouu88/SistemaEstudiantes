@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -65,6 +66,28 @@ public class CalificacionService {
                 })
                 .sorted(Comparator.comparing(NotasAlumnoDto::alumno))
                 .toList();
+    }
+
+    // idDetalle -> promedio parcial ponderado de las notas registradas (nulo si aún no tiene notas)
+    public Map<Long, BigDecimal> promediosParciales(Long idSeccion) {
+        Map<Long, BigDecimal> pesos = new HashMap<>();
+        for (Evaluacion e : evaluacionRepository.findBySeccionId(idSeccion)) {
+            pesos.put(e.getId(), e.getEvaluacionCurso().getPesoPorcentaje());
+        }
+        Map<Long, BigDecimal> promedios = new HashMap<>();
+        mapaNotas(idSeccion).forEach((idDetalle, notas) -> {
+            BigDecimal suma = BigDecimal.ZERO;
+            BigDecimal pesoTotal = BigDecimal.ZERO;
+            for (Map.Entry<Long, BigDecimal> nota : notas.entrySet()) {
+                BigDecimal peso = pesos.getOrDefault(nota.getKey(), BigDecimal.ZERO);
+                suma = suma.add(nota.getValue().multiply(peso));
+                pesoTotal = pesoTotal.add(peso);
+            }
+            if (pesoTotal.signum() > 0) {
+                promedios.put(idDetalle, suma.divide(pesoTotal, 2, RoundingMode.HALF_UP));
+            }
+        });
+        return promedios;
     }
 
     // idDetalle -> (idEvaluacion -> nota)

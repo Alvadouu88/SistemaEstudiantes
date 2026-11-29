@@ -7,7 +7,7 @@ Todo el código, nombres, mensajes y comentarios van **en español**.
 
 - Java 17, Spring Boot 4.1 (`spring-boot-starter-webmvc`, `data-jpa`, `security`, `validation`, `thymeleaf`)
 - Thymeleaf + `thymeleaf-extras-springsecurity6`, Bootstrap **5.3.3** por CDN (jsdelivr)
-- PostgreSQL, BD `GestorEstudiantes`; `spring.jpa.hibernate.ddl-auto=none` → **el esquema lo manejan los scripts de `base de datos/`** (ver su `LEEME.md`), las entidades deben mapear exactamente tablas/columnas existentes.
+- PostgreSQL, BD `GestorEstudiantes`; `spring.jpa.hibernate.ddl-auto=none` → **el esquema lo manejan los scripts de `base de datos/`**: `basededatosuniversidad.sql` (esquema completo, sin datos) y `datos_completos.sql` (todos los datos de prueba); ver su `LEEME.md`, las entidades deben mapear exactamente tablas/columnas existentes.
 - Credenciales en `.env` (no se sube a git): `URL_DB`, `DB_USER`, `DB_PASSWORD`, `BOOT_USER`, `BOOT_PASSWORD`, importado con `spring.config.import=optional:file:.env[.properties]`.
 - Lombok
 - Paquete raíz: `com.marcos.sistemaestudiantes`
@@ -106,7 +106,7 @@ Preferir métodos derivados (`findBySeccion_IdAndEstado`); `@Query` JPQL con `@P
 
 ## Base de datos y reglas de negocio
 
-- Los cambios de esquema van en un script nuevo `base de datos/migracion_NN_<tema>.sql` (dentro de `BEGIN … COMMIT`), con sus casos en `test_reglas.sql`. No se editan scripts ya aplicados.
+- En `base de datos/` solo hay dos `.sql`: los cambios de esquema se hacen en `basededatosuniversidad.sql` y los de datos en `datos_completos.sql` (fase de desarrollo: se reconstruye la BD con ambos, sacando antes un `pg_dump`). No se crean scripts de migración aparte.
 - Las reglas de integridad viven en la BD como triggers/constraints (estilo del script: `fn_validar_…` + `trg_validar_…`, mensajes con `RAISE EXCEPTION` en español). Java las muestra traduciendo el error:
   ```java
   try {
@@ -120,13 +120,14 @@ Preferir métodos derivados (`findBySeccion_IdAndEstado`); `@Query` JPQL con `@P
 - Reportes de varias tablas (dashboard) van en un `@Repository` con `JdbcTemplate` y records (`DashboardRepository`), no en entidades.
 - El docente no reprograma directamente: crea una `SolicitudReprogramacion` (clase o evaluación) desde `/mis-solicitudes` (eligiendo el curso; para una clase solo pide la hora de inicio, el fin se calcula con la duración del horario) y el admin la aprueba en `/solicitudes`. El calendario real de clases (horarios + clases movidas) lo calcula `ClaseService` (`clasesEntre`); el calendario semanal del docente (`/mi-calendario`, 08:00–24:00) lo arma `CalendarioDocenteService`.
 - Matrículas (`/matriculas`, `MatriculaService`): lista por periodo → detalle `/matriculas/{id}` donde se inscriben/retiran secciones. Estados `REGISTRADA` → `CONFIRMADA` (con ≥1 curso) o `ANULADA` (sin cursos); el periodo es `PLANIFICADO` → `EN_CURSO` → `CERRADO` (migración 03 quitó `MATRICULA` y la matrícula `CERRADA`); como solo hay una matrícula por estudiante y periodo (`uq_matricula`), volver a matricular reactiva la anulada. Ventana: matricular e inscribir solo entre `inicio_matricula` y `fin_matricula` (la BD valida la matrícula; la inscripción, `MatriculaService`); retirar hasta que cierre el periodo. Cerrar un periodo cierra sus secciones (`trg_cerrar_periodo`, migración 04). Si el estudiante no tiene plan activo, al matricularlo se le crea su `estudiante_plan` en un plan `VIGENTE`. Un curso retirado se reinscribe reactivando su `detalle_matricula` (unique matrícula + sección). Cupo, cruces, curso repetido y prerrequisitos los valida `fn_validar_inscripcion`.
-- Para probar la matrícula desde la app: `base de datos/escenario_pruebas_matricula.sql` (periodo 2027-1 con casos de cupo, cruce, curso repetido y prerrequisitos).
+- Seguimiento académico (`SeguimientoService` + `SeguimientoRepository` con JdbcTemplate): **único cálculo de riesgo** (lo usan `/seguimiento`, `/mi-seguimiento`, el dashboard y `/api/seguimiento`). Puntaje por curso del periodo (promedio < 11 o curso desaprobado +3, promedio < 14 +2, asistencia < 70 % +3, < 85 % +1, 2.ª vez o más +1) y +2 por cada desaprobado anterior aún no aprobado (máx. 3). Nivel ALTO ≥ 6, MEDIO 3–5, BAJO 1–2. Nota aprobatoria 14 (`SeguimientoService.NOTA_APROBATORIA`). Pruebas en `SeguimientoServiceTest`.
+- Datos de prueba (`datos_completos.sql`): usuarios `cmendoza` y uno por docente con contraseña `123456`; 2027-1 tiene casos de cupo (ISI101-A), cruce (ISI102-A) y prerrequisito (ISI110-A).
 - Reglas actuales: evaluaciones por curso y periodo (solo editables con el periodo `PLANIFICADO`) (`evaluacion_curso`, semana 1–18, sesión 1–2) replicadas en cada sección; horarios inmutables; cupo, cruces y prerrequisitos al matricular; plazo de notas de 7 días (admin con motivo, auditado); promedio sin redondear parciales.
 
 ## Seguridad y roles
 
 - Roles `ADMINISTRADOR` y `DOCENTE` (`hasRole(...)`). Tras login → `/seleccionar-rol` → rol en sesión `rolActivo` → `/inicio` (o `inicio-docente`).
-- Admin: `/cursos/**`, `/estudiantes/**`, `/docentes/**`, `/dashboard/**`, `/historial/**`, `/matriculas/**`, `/malla/**`, `/periodos/**`, `/secciones/**`, `/solicitudes/**`, `/usuarios/**` (las evaluaciones están en `/cursos/{id}/evaluaciones` y el historial en `/historial/{idEstudiante}`). Docente: `/mis-secciones/**`, `/mis-solicitudes/**` (Reprogramaciones), `/mi-calendario/**`, `/calificaciones/**`, `/asistencia/**`.
+- Admin: `/cursos/**`, `/estudiantes/**`, `/docentes/**`, `/dashboard/**`, `/historial/**`, `/matriculas/**`, `/malla/**`, `/periodos/**`, `/secciones/**`, `/solicitudes/**`, `/usuarios/**`, `/seguimiento/**` (las evaluaciones están en `/cursos/{id}/evaluaciones` y el historial en `/historial/{idEstudiante}`). Docente: `/mis-secciones/**`, `/mis-solicitudes/**` (Reprogramaciones), `/mi-calendario/**`, `/mi-seguimiento/**`, `/calificaciones/**`, `/asistencia/**`.
 - Cualquier usuario autenticado: `/mi-cuenta` (sus datos y cambio de contraseña; usa el sidebar del `rolActivo`).
 - Usuarios (`/usuarios`, `UsuarioService`): solo roles `ADMINISTRADOR` y `DOCENTE` (migración 05 quitó `ACADEMICO`); el rol `DOCENTE` exige docente vinculado y viceversa (la BD también lo valida). `nombre_usuario` en minúsculas (el login lo normaliza). Contraseña de 8–72 caracteres con letras y números. No se eliminan: se desactivan; nadie se desactiva ni se quita `ADMINISTRADOR` a sí mismo y siempre queda un administrador activo. Al editar, el orden de guardado (vincular docente → roles → desvincular) respeta los triggers de `usuario_rol`. Desde Docentes, "Crear usuario" abre `/usuarios?docente={id}`.
 - **Al crear una ruta nueva, agregarla en `SecurityConfig`.**
@@ -148,7 +149,7 @@ Preferir métodos derivados (`findBySeccion_IdAndEstado`); `@Query` JPQL con `@P
     --fondo:          #F8FAFC;
     --blanco:         #FFFFFF;
     --texto:          #0F172A;
-    --texto-suave:    #64748B;
+    --texto-suave:    #566579;   /* 5.4:1 o más sobre blanco, fondo y gris claro */
     --borde:          #E2E8F0;
 }
 ```
@@ -182,7 +183,7 @@ Nota: `login.css` y `dashboard.css` usan nombres en inglés (`--primary`, `--tex
 - Bordes redondeados 6–14px, sombras suaves, transiciones `0.2s ease`. Evitar estilos inline.
 
 ### Plantillas Thymeleaf
-- `<html lang="es" xmlns:th="http://www.thymeleaf.org">`, título `"<Pantalla> | Sistema Estudiantes"`.
+- `<html lang="es" xmlns:th="http://www.thymeleaf.org">`, título `"<Pantalla> | Khipu"` (Khipu es el nombre del sistema en logo, títulos y textos).
 - Recursos con `th:href="@{/css/...}"`, `th:src="@{/js/...}"`; enlaces con `@{/ruta/{id}(id=${...})}`.
 - Formulario con `th:object`, `th:field="*{campo}"` y errores `th:classappend="${#fields.hasErrors('campo')} ? 'is-invalid'"` + `<div class="invalid-feedback" th:errors="*{campo}">`.
 - Datos para editar se pasan al JS vía `th:attr="data-id=${item.id},data-nombre=${item.nombre},..."`.
