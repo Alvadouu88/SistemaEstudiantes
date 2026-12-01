@@ -34,3 +34,7 @@ build/
 
 ### Respaldos de la base de datos ###
 *.dump
+
+### Configuración local del asistente ###
+CLAUDE.md
+.claude/
