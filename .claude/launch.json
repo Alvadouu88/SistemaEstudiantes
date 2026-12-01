@@ -1,0 +1,18 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "sistema-estudiantes",
+      "runtimeExecutable": "C:\\Users\\adrin\\IdeaProjects\\SistemaEstudiantes\\mvnw.cmd",
+      "runtimeArgs": ["-q", "spring-boot:run"],
+      "port": 8080
+    },
+    {
+      "name": "sistema-estudiantes-verificacion",
+      "runtimeExecutable": "C:\\Users\\adrin\\IdeaProjects\\SistemaEstudiantes\\mvnw.cmd",
+      "runtimeArgs": ["-q", "spring-boot:run", "-Dspring-boot.run.arguments=--server.port=8083"],
+      "port": 8083,
+      "autoPort": false
+    }
+  ]
+}
