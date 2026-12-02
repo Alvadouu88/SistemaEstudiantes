@@ -1,0 +1,3 @@
+# Convierte DATABASE_URL de Neon en spring.datasource.* (ver NeonDataSourceEnvironmentPostProcessor)
+org.springframework.boot.EnvironmentPostProcessor=\
+com.marcos.sistemaestudiantes.config.NeonDataSourceEnvironmentPostProcessor

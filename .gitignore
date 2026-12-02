@@ -38,3 +38,5 @@ build/
 ### Configuración local del asistente ###
 CLAUDE.md
 .claude/
+.neon
+node_modules/
