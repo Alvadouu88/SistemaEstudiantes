@@ -145,8 +145,7 @@ public class LoginController {
 
         Long idPeriodo = evaluacionCursoService.periodoPorDefecto();
         if (idPeriodo != null) {
-            model.addAttribute("periodo", periodoService.listar().stream()
-                    .filter(p -> p.id().equals(idPeriodo)).findFirst().orElse(null));
+            model.addAttribute("periodo", periodoService.buscarPorId(idPeriodo));
             model.addAttribute("dashboard", dashboardService.obtener(idPeriodo));
         }
 

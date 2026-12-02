@@ -48,6 +48,10 @@ public class PeriodoAcademicoService {
                 .toList();
     }
 
+    public PeriodoResponseDto buscarPorId(Long id) {
+        return toResponseDto(obtenerPorId(id));
+    }
+
     /**
      * Crea el periodo como PLANIFICADO. Si se indica un periodo de origen, copia el
      * esquema de evaluaciones de todos los cursos. Devuelve los cursos copiados.
